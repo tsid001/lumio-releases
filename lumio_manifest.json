@@ -1,0 +1,12 @@
+{
+  "releaseVersion": "v2.4.1.1",
+  "firmwareVersion": "v2.4.1.1",
+  "firmwareVerCode": 2040101,
+  "desktopVersion": "2.4.1.1",
+  "androidVersion": "2.4.1.1",
+  "androidVersionCode": 2040101,
+  "firmwareAsset": "lumio-firmware.bin",
+  "desktopSetupAsset": "LumioSync-Setup.exe",
+  "desktopPortableAsset": "LumioSync-Portable.exe",
+  "androidAsset": "LumioSync-Android.apk"
+}

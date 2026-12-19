@@ -3,335 +3,629 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lumio — Precision Ambient Lighting</title>
+  <title>Lumio — Ambient Smart Lamp &amp; Real-Time Sync Ecosystem</title>
+  <meta name="description" content="Lumio — 360° ambient lighting with uncapped 400+ FPS USB Desktop Screen &amp; Audio Sync, 9 audio-reactive effects, Android companion remote, and 100% offline local privacy. Engineered by TSR." />
   <link rel="icon" type="image/png" href="assets/favicon.png" />
   <style>
     :root {
-      --sf: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
-      --bg: #07080D;
-      --card: rgba(255, 255, 255, 0.06);
-      --card-hi: rgba(255, 255, 255, 0.10);
-      --border: rgba(255, 255, 255, 0.14);
-      --border-hi: rgba(255, 255, 255, 0.26);
+      --bg: #050608;
+      --bg-elev: #0A0D12;
+      --card: rgba(255, 255, 255, 0.04);
+      --card-hi: rgba(255, 255, 255, 0.07);
+      --border: rgba(255, 255, 255, 0.10);
+      --border-hi: rgba(255, 255, 255, 0.24);
       --text: #F7F8FC;
-      --sub: rgba(235, 238, 248, 0.68);
-      --amber: #FFBC6B;
-      --mint: #34D399;
-      --sky: #38BDF8;
+      --sub: rgba(232, 236, 248, 0.64);
+      --accent: #FFBC6B;
+      --accent-rgb: 255, 188, 107;
+      --emerald: #34D399;
+      --emerald-rgb: 52, 211, 153;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, system-ui, sans-serif;
     }
+
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0; background: var(--bg); color: var(--text);
-      font-family: var(--sf); -webkit-font-smoothing: antialiased; overflow-x: hidden;
-    }
+    html { scroll-behavior: smooth; background: var(--bg); color: var(--text); font-family: var(--font); -webkit-font-smoothing: antialiased; }
+    body { margin: 0; overflow-x: hidden; background: var(--bg); }
     a { color: inherit; text-decoration: none; }
-    .mesh { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
-    .orb { position: absolute; border-radius: 999px; filter: blur(95px); opacity: 0.28; will-change: transform; }
-    .orb-1 { width: 520px; height: 520px; top: -140px; left: -120px; background: #FFBC6B; animation: driftA 18s ease-in-out infinite alternate; }
-    .orb-2 { width: 460px; height: 460px; top: 32%; right: -140px; background: #38BDF8; animation: driftB 22s ease-in-out infinite alternate; }
-    .orb-3 { width: 500px; height: 500px; bottom: -180px; left: 25%; background: #A855F7; opacity: 0.2; animation: driftA 24s ease-in-out infinite alternate-reverse; }
-    @keyframes driftA { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(55px,45px) scale(1.12); } }
-    @keyframes driftB { 0% { transform: translate(0,0) scale(1.06); } 100% { transform: translate(-50px,60px) scale(0.94); } }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
 
-    .glass {
-      background: var(--card); border: 1px solid var(--border);
-      backdrop-filter: blur(24px) saturate(170%); -webkit-backdrop-filter: blur(24px) saturate(170%);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 24px 60px rgba(0,0,0,0.45);
+    /* Ambient top-level glow + subtle architectural grid (Razer Aether inspired) */
+    .page-glow {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(65% 42% at 50% 0%, rgba(var(--accent-rgb), 0.13) 0%, transparent 72%),
+        radial-gradient(42% 36% at 88% 22%, rgba(var(--emerald-rgb), 0.07) 0%, transparent 70%),
+        linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
+      background-size: auto, auto, 56px 56px, 56px 56px;
+      transition: background 600ms ease;
     }
+
+    .wrap { position: relative; z-index: 2; max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+    /* Sticky Glass Navbar */
     .nav {
-      position: sticky; top: 14px; z-index: 40; max-width: 1100px; margin: 14px auto 0;
-      padding: 10px 18px; border-radius: 999px; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%);
+      background: rgba(5, 6, 8, 0.78); border-bottom: 1px solid var(--border);
     }
-    .nav-links { display: flex; gap: 22px; font-size: 13px; font-weight: 500; color: var(--sub); }
+    .nav-inner {
+      max-width: 1180px; margin: 0 auto; padding: 12px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; font-size: 15px; }
+    .brand img { width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--border-hi); }
+    .nav-links { display: flex; align-items: center; gap: 24px; font-size: 12.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sub); }
     .nav-links a:hover { color: var(--text); }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 11px 20px; border-radius: 999px; font-size: 13.5px; font-weight: 600;
-      border: 1px solid var(--border); background: var(--card-hi); color: var(--text);
-      transition: transform 180ms ease, border-color 180ms ease, background 180ms ease; cursor: pointer;
+    .cta-pill {
+      padding: 9px 18px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.25), rgba(var(--emerald-rgb), 0.18));
+      border: 1px solid rgba(var(--accent-rgb), 0.55); color: #fff;
+      box-shadow: 0 0 24px rgba(var(--accent-rgb), 0.22); transition: transform 160ms ease, box-shadow 200ms ease;
     }
-    .btn:hover { transform: translateY(-2px); border-color: var(--border-hi); }
+    .cta-pill:hover { transform: translateY(-1px); box-shadow: 0 0 32px rgba(var(--accent-rgb), 0.42); }
+
+    /* Hero */
+    .hero { padding: 72px 0 44px; text-align: center; }
+    .ver-pill {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 15px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(var(--emerald-rgb), 0.35);
+      font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #DDFDF0;
+    }
+    .ver-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--emerald); box-shadow: 0 0 12px var(--emerald); }
+    .hero h1 {
+      margin: 22px auto 14px; max-width: 920px;
+      font-size: clamp(2.5rem, 5.8vw, 4.6rem); font-weight: 800; line-height: 1.01;
+      letter-spacing: -0.03em; text-transform: uppercase;
+      background: linear-gradient(180deg, #FFFFFF 30%, rgba(255, 255, 255, 0.54) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero p { max-width: 680px; margin: 0 auto 28px; font-size: 16.5px; line-height: 1.62; color: var(--sub); }
+    .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 18px; }
     .btn-primary {
-      background: linear-gradient(135deg, #FFBC6B, #FF8E53); color: #090A10; border-color: transparent;
-      box-shadow: 0 10px 30px rgba(255, 188, 107, 0.28);
+      display: inline-flex; align-items: center; gap: 10px; padding: 13px 26px; border-radius: 12px;
+      font-size: 13px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+      background: var(--accent); color: #050608;
+      box-shadow: 0 10px 30px rgba(var(--accent-rgb), 0.28); transition: transform 160ms ease, filter 160ms ease;
     }
-    .wrap { position: relative; z-index: 10; max-width: 1120px; margin: 0 auto; padding: 0 22px; }
-
-    .hero { padding: 72px 0 48px; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 42px; align-items: center; }
-    .badge {
-      display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
-      font-size: 11.5px; font-weight: 600; color: var(--amber); background: rgba(255,188,107,0.12);
-      border: 1px solid rgba(255,188,107,0.34);
+    .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.06); }
+    .btn-secondary {
+      display: inline-flex; align-items: center; gap: 10px; padding: 13px 24px; border-radius: 12px;
+      font-size: 13px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border-hi); color: var(--text);
+      transition: background 160ms ease, transform 160ms ease;
     }
-    h1 { font-size: clamp(36px, 5vw, 56px); line-height: 1.05; letter-spacing: -0.03em; margin: 16px 0 16px; }
-    .lead { font-size: 17px; line-height: 1.6; color: var(--sub); max-width: 520px; margin: 0 0 26px; }
-    .hero-media { border-radius: 28px; overflow: hidden; padding: 8px; }
-    .hero-media img { width: 100%; display: block; border-radius: 22px; aspect-ratio: 16 / 9; object-fit: cover; }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.12); transform: translateY(-2px); }
 
-    .section { padding: 68px 0 24px; }
-    .section-head { text-align: center; max-width: 620px; margin: 0 auto 38px; }
-    .section-head h2 { font-size: clamp(26px, 3.6vw, 38px); letter-spacing: -0.025em; margin: 0 0 10px; }
-    .section-head p { margin: 0; font-size: 15px; color: var(--sub); line-height: 1.55; }
-
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
-    .card { border-radius: 24px; padding: 24px; transition: transform 240ms ease, border-color 240ms ease; }
-    .card:hover { transform: translateY(-4px); border-color: var(--border-hi); }
-    .card h3 { margin: 0 0 8px; font-size: 17px; }
-    .card p { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--sub); }
-    .pill-tag { display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--amber); margin-bottom: 10px; }
-
-    .showcase { border-radius: 28px; padding: 22px; display: grid; grid-template-columns: 1fr 1.15fr; gap: 28px; align-items: center; }
-    .showcase-tabs { display: flex; flex-direction: column; gap: 10px; }
-    .sc-tab {
-      text-align: left; padding: 15px 18px; border-radius: 18px; border: 1px solid transparent;
-      background: transparent; color: var(--sub); cursor: pointer; transition: all 200ms ease; font-family: inherit;
+    /* Live version strip */
+    .ver-strip {
+      display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 40px;
     }
-    .sc-tab.active { background: rgba(255,255,255,0.08); border-color: var(--border-hi); color: var(--text); }
-    .sc-tab strong { display: block; font-size: 15px; margin-bottom: 4px; color: var(--text); }
-    .sc-tab span { font-size: 12.5px; line-height: 1.45; }
-    .showcase-img { width: 100%; border-radius: 20px; aspect-ratio: 16 / 9; object-fit: cover; display: block; transition: opacity 240ms ease; }
-
-    .dl-grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 22px; align-items: stretch; }
-    .dl-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 14px;
-      padding: 15px 18px; border-radius: 18px; background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+    .ver-chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.035); border: 1px solid var(--border);
+      font-size: 11px; font-weight: 600; letter-spacing: 0.05em; color: var(--sub);
     }
-    .qr-box { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; }
-    .qr-box img { width: 184px; height: 184px; border-radius: 18px; padding: 8px; background: #F7F8FC; }
+    .ver-chip strong { color: var(--text); font-weight: 700; }
 
-    .reveal { opacity: 0; transform: translateY(22px); transition: opacity 600ms cubic-bezier(0.22,1,0.36,1), transform 600ms cubic-bezier(0.22,1,0.36,1); }
+    .hero-media {
+      position: relative; border-radius: 26px; overflow: hidden;
+      border: 1px solid var(--border-hi); background: #07080D;
+      box-shadow: 0 34px 86px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(var(--accent-rgb), 0.08);
+    }
+    .hero-media::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(180deg, transparent 62%, rgba(5, 6, 8, 0.52) 100%);
+    }
+    .hero-media img { width: 100%; display: block; aspect-ratio: 16 / 9; object-fit: cover; }
+
+    /* Sections */
+    .section { padding: 84px 0; }
+    .eyebrow { font-size: 11.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+    .sec-title { font-size: clamp(1.8rem, 3.6vw, 2.85rem); font-weight: 800; letter-spacing: -0.025em; text-transform: uppercase; margin: 0 0 14px; }
+    .sec-sub { max-width: 680px; font-size: 15.5px; line-height: 1.65; color: var(--sub); margin: 0 0 34px; }
+
+    /* Metric strip */
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 26px; }
+    .metric-card {
+      padding: 24px 20px; border-radius: 18px; background: var(--card); border: 1px solid var(--border);
+      text-align: center; transition: border-color 200ms ease, background 200ms ease;
+    }
+    .metric-card:hover { border-color: rgba(var(--accent-rgb), 0.42); background: var(--card-hi); }
+    .metric-val { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; color: #fff; }
+    .metric-lbl { font-size: 11.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sub); margin-top: 6px; }
+
+    /* Interactive Chroma / Mood Stage */
+    .stage-wrap {
+      position: relative; border-radius: 26px; padding: 22px;
+      background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-hi);
+      overflow: hidden;
+    }
+    .stage-aura {
+      position: absolute; inset: -30%; pointer-events: none; filter: blur(92px); opacity: 0.6;
+      transition: background 500ms ease;
+    }
+    .stage-img { position: relative; z-index: 2; width: 100%; border-radius: 18px; display: block; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid var(--border); }
+    .mood-bar { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 20px; }
+    .mood-pill {
+      display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border); font-size: 12.5px; font-weight: 600;
+      transition: all 200ms ease;
+    }
+    .mood-pill:hover { background: rgba(255, 255, 255, 0.11); }
+    .mood-pill.active { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.48); transform: translateY(-1px); }
+    .mood-dot { width: 10px; height: 10px; border-radius: 999px; }
+
+    /* Ecosystem Split */
+    .split { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 36px; align-items: center; }
+    .split-img { width: 100%; border-radius: 22px; border: 1px solid var(--border-hi); display: block; aspect-ratio: 16 / 10; object-fit: cover; box-shadow: 0 24px 60px rgba(0,0,0,0.55); }
+    .feat-list { display: flex; flex-direction: column; gap: 14px; }
+    .feat-item {
+      padding: 17px 19px; border-radius: 16px; background: var(--card); border: 1px solid var(--border);
+      transition: border-color 200ms ease, transform 200ms ease;
+    }
+    .feat-item:hover { border-color: rgba(var(--accent-rgb), 0.35); transform: translateX(3px); }
+    .feat-item h4 { margin: 0 0 5px; font-size: 14.5px; font-weight: 700; letter-spacing: 0.01em; }
+    .feat-item p { margin: 0; font-size: 13px; line-height: 1.54; color: var(--sub); }
+
+    /* FX Pills Grid */
+    .fx-strip { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 26px; }
+    .fx-pill {
+      padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: rgba(255, 255, 255, 0.045); border: 1px solid var(--border); color: var(--text);
+    }
+
+    /* Downloads & QR */
+    .dl-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .dl-card {
+      padding: 26px; border-radius: 22px; background: var(--card); border: 1px solid var(--border);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+      transition: border-color 200ms ease, transform 200ms ease, background 200ms ease;
+    }
+    .dl-card:hover { border-color: rgba(var(--accent-rgb), 0.45); background: var(--card-hi); transform: translateY(-3px); }
+    .dl-badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+      background: rgba(var(--accent-rgb), 0.16); color: var(--accent); width: fit-content;
+    }
+    .dl-card h3 { margin: 10px 0 6px; font-size: 19px; font-weight: 700; }
+    .dl-card p { margin: 0; font-size: 13px; line-height: 1.56; color: var(--sub); }
+    .sub-bar {
+      margin-top: 18px; padding: 18px 24px; border-radius: 20px; background: var(--card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+    }
+    .qr-box {
+      margin-top: 18px; padding: 20px 24px; border-radius: 22px; background: var(--card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+    }
+    .qr-img { width: 104px; height: 104px; border-radius: 14px; background: #fff; padding: 6px; }
+
+    /* Specs & FAQ */
+    .specs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .spec-row {
+      padding: 16px 20px; border-radius: 14px; background: var(--card); border: 1px solid var(--border);
+      display: flex; justify-content: space-between; gap: 16px; font-size: 13.5px;
+    }
+    .spec-k { color: var(--sub); }
+    .spec-v { font-weight: 600; text-align: right; }
+
+    .faq-list { display: flex; flex-direction: column; gap: 10px; }
+    .faq-item { border-radius: 16px; background: var(--card); border: 1px solid var(--border); overflow: hidden; }
+    .faq-q { width: 100%; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; font-size: 14.5px; font-weight: 600; text-align: left; }
+    .faq-a { padding: 0 20px 18px; font-size: 13.5px; line-height: 1.62; color: var(--sub); display: none; }
+    .faq-item.open .faq-a { display: block; }
+
+    /* Reveal animation */
+    .reveal { opacity: 0; transform: translateY(22px); transition: opacity 620ms ease, transform 620ms ease; }
     .reveal.in { opacity: 1; transform: translateY(0); }
 
-    footer { padding: 54px 0 36px; text-align: center; font-size: 12.5px; color: var(--sub); }
-    @media (max-width: 860px) {
-      .hero, .showcase, .dl-grid, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    footer { padding: 40px 0 56px; border-top: 1px solid var(--border); text-align: center; font-size: 12.5px; color: var(--sub); }
+
+    @media (max-width: 900px) {
       .nav-links { display: none; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .split { grid-template-columns: 1fr; }
+      .dl-grid { grid-template-columns: 1fr; }
+      .specs-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <div class="mesh">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
-  </div>
+  <div id="pageGlow" class="page-glow"></div>
 
-  <div class="wrap">
-    <nav class="nav glass">
-      <a href="#" style="display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;">
-        <img src="assets/logo.png" alt="Lumio" width="28" height="28" style="border-radius:8px;" />
+  <header class="nav">
+    <div class="nav-inner">
+      <a href="#top" class="brand">
+        <img src="assets/logo.png" alt="Lumio" />
         <span>Lumio</span>
       </a>
-      <div class="nav-links">
-        <a href="#features">Features</a>
-        <a href="#experience">Experience</a>
+      <nav class="nav-links">
+        <a href="#overview">Overview</a>
+        <a href="#sync">Live Sync</a>
+        <a href="#ecosystem">Ecosystem</a>
         <a href="#downloads">Downloads</a>
-        <a href="#whats-new">What's New</a>
-      </div>
-      <a href="#downloads" class="btn btn-primary" style="padding:8px 16px;font-size:12.5px;">Download <span class="ver-pill">v2.3.0</span></a>
-    </nav>
+        <a href="#specs">Specs</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a href="#downloads" class="cta-pill">Download</a>
+    </div>
+  </header>
 
-    <section class="hero">
-      <div class="reveal">
-        <span class="badge">Lumio <span class="ver-pill">v2.3.0</span> &bull; Firmware v1.7</span>
-        <h1>Ambient light, tuned to your space.</h1>
-        <p class="lead">
-          Ultra-lightweight 60 FPS screen synchronization, real-time audio reactivity, and serene standalone lighting — engineered to run 100% locally on your desk.
-        </p>
-        <div style="display:flex;flex-wrap:wrap;gap:12px;">
-          <a id="heroWinBtn" href="https://github.com/tsid001/lumio-releases/releases/latest/download/LumioSync-Setup.exe" class="btn btn-primary">Download for Windows</a>
-          <a id="heroApkBtn" href="https://github.com/tsid001/lumio-releases/releases/latest/download/LumioSync-Android.apk" class="btn">Download Android APK</a>
-        </div>
+  <main id="top" class="wrap">
+    <!-- 1. HERO -->
+    <section class="hero reveal in">
+      <div class="ver-pill">
+        <span class="ver-dot"></span>
+        <span id="liveVerBadge">Latest Release · v2.4.1.1</span>
       </div>
-      <div class="hero-media glass reveal">
-        <img src="assets/hero-lamp.png" alt="Lumio Smart Desk Lamp" />
+      <h1>Illuminate Every Moment</h1>
+      <p>
+        Precision-engineered 360° ambient lighting with uncapped 400+ FPS USB &amp; Wi-Fi Desktop Sync,
+        9 audio-reactive effects with 3-band color mixing, and 100% offline local privacy.
+      </p>
+      <div class="hero-actions">
+        <a id="heroWinBtn" href="https://github.com/tsid001/lumio-releases/releases/latest/download/LumioSync-Setup.exe" class="btn-primary">Download for Windows</a>
+        <a id="heroApkBtn" href="https://github.com/tsid001/lumio-releases/releases/latest/download/LumioSync-Android.apk" class="btn-secondary">Download Android APK</a>
+      </div>
+      <div class="ver-strip">
+        <span class="ver-chip">Firmware <strong id="fwVerBadge">v2.4.1.1</strong></span>
+        <span class="ver-chip">Windows Sync <strong id="winVerBadge">v2.4.1.1</strong></span>
+        <span class="ver-chip">Android App <strong id="apkVerBadge">v2.4.1.1</strong></span>
+      </div>
+      <!-- Replace docs/assets/alt-hero.png with your real hero photo anytime -->
+      <div class="hero-media">
+        <img src="assets/alt-hero.png" alt="Lumio Ambient Smart Lamp" />
       </div>
     </section>
 
-    <section id="features" class="section">
-      <div class="section-head reveal">
-        <h2>Designed for effortless immersion.</h2>
-        <p>Every layer — from ESP32-C3 DMA hardware timing to desktop DXGI capture and Android audio — is built for zero-lag responsiveness.</p>
+    <!-- 2. 360° OMNIDIRECTIONAL GLOW -->
+    <section id="overview" class="section reveal">
+      <div class="eyebrow">360° Omnidirectional Optics</div>
+      <h2 class="sec-title">Zero Lag. Zero Hotspots.</h2>
+      <p class="sec-sub">
+        Driven by double-buffered hardware DMA for silky 400+ FPS response over native USB and low-latency Wi-Fi —
+        delivering true circadian whites from 2000K candlelight to 6500K daylight with whisper-quiet local control.
+      </p>
+      <!-- Replace docs/assets/alt-omni.png with your real close-up diffusion photo anytime -->
+      <div class="hero-media">
+        <img src="assets/alt-omni.png" alt="Lumio 360-degree omnidirectional ambient glow" />
       </div>
-      <div class="grid-3">
-        <div class="card glass reveal">
-          <span class="pill-tag">Desktop Sync</span>
-          <h3>1–2% CPU Screen Sync</h3>
-          <p>Hardware DXGI Desktop Duplication samples Cinema, Gaming, and Ambient edge palettes at 30 FPS while the lamp interpolates at 60 FPS.</p>
-        </div>
-        <div class="card glass reveal">
-          <span class="pill-tag">Bluetooth &amp; Wi-Fi</span>
-          <h3>Instant Quick Connect</h3>
-          <p>Scan nearby lamps over Bluetooth LE, tap Ping to pulse the physical lamp, assign its desk placement, and connect in a single step.</p>
-        </div>
-        <div class="card glass reveal">
-          <span class="pill-tag">Audio Reactive</span>
-          <h3>3-Band Spectrum Engine</h3>
-          <p>Independent Low, Mid, and High crossover sliders on both Windows and Android turn music and room audio into fluid kinetic light.</p>
-        </div>
-        <div class="card glass reveal">
-          <span class="pill-tag">Smart Governance</span>
-          <h3>PC &amp; Android Handoff</h3>
-          <p>Both devices stay paired simultaneously. Start sync on either device and the lamp smartly arbitrates control with zero flicker.</p>
-        </div>
-        <div class="card glass reveal">
-          <span class="pill-tag">Standalone Studio</span>
-          <h3>Schedules &amp; Moods</h3>
-          <p>2000K–6500K White shades, full Mood color wheel, 7 organic Modes, 8 Atmosphere Palettes, and a 24-hour Daily Light Curve.</p>
-        </div>
-        <div class="card glass reveal">
-          <span class="pill-tag">Private by Design</span>
-          <h3>100% Local &amp; Offline</h3>
-          <p>Zero cloud accounts, zero telemetry. Screen and audio frames are processed strictly in volatile RAM and sent over local LAN.</p>
+      <div class="metrics">
+        <div class="metric-card"><div class="metric-val">400+ FPS</div><div class="metric-lbl">Uncapped USB DMA</div></div>
+        <div class="metric-card"><div class="metric-val">2000K–6500K</div><div class="metric-lbl">True White Spectrum</div></div>
+        <div class="metric-card"><div class="metric-val">9 Audio FX</div><div class="metric-lbl">3-Band Color Mixing</div></div>
+        <div class="metric-card"><div class="metric-val">100%</div><div class="metric-lbl">Offline Local Privacy</div></div>
+      </div>
+    </section>
+
+    <!-- 3. INTERACTIVE LIGHTING & CHROMA SYNC STAGE -->
+    <section id="sync" class="section reveal">
+      <div class="eyebrow">Real-Time Reactive Engine</div>
+      <h2 class="sec-title">Sync With Your Screen &amp; Sound</h2>
+      <p class="sec-sub">
+        Switch to Gaming or Audio mode on desktop and connect over USB for instant, frame-accurate immersion.
+        Tap a mood below to preview Lumio's reactive ambient stage.
+      </p>
+      <div class="stage-wrap">
+        <div id="stageAura" class="stage-aura" style="background: radial-gradient(circle, rgba(255,188,107,0.48) 0%, transparent 68%);"></div>
+        <!-- Replace docs/assets/alt-sync.png with your real gaming/cinema desk sync photo anytime -->
+        <img src="assets/alt-sync.png" alt="Lumio Desk Screen Sync Setup" class="stage-img" />
+        <div id="moodBar" class="mood-bar"></div>
+      </div>
+      <div class="fx-strip" aria-label="Included Audio Visualizer Effects">
+        <span class="fx-pill">Upward Surge</span>
+        <span class="fx-pill">Liquid Fountain</span>
+        <span class="fx-pill">Classic VU</span>
+        <span class="fx-pill">Bass Shockwave</span>
+        <span class="fx-pill">Center Bloom</span>
+        <span class="fx-pill">Helical</span>
+        <span class="fx-pill">Aurora</span>
+        <span class="fx-pill">Orbital Ring</span>
+        <span class="fx-pill">Breathing Halo</span>
+      </div>
+    </section>
+
+    <!-- 4. UNIFIED DESKTOP + ANDROID ECOSYSTEM -->
+    <section id="ecosystem" class="section reveal">
+      <div class="eyebrow">Unified Ecosystem</div>
+      <h2 class="sec-title">One Lamp. Desktop &amp; Mobile Harmony.</h2>
+      <p class="sec-sub">
+        Instant Bluetooth Quick Connect, auto-detected USB streaming, smart PC/Android handoff, and wireless in-app firmware upgrades — all with zero cloud accounts.
+      </p>
+      <div class="split">
+        <!-- Replace docs/assets/alt-apps.png with your real app ecosystem photo anytime -->
+        <img src="assets/alt-apps.png" alt="Lumio Desktop and Android Apps" class="split-img" />
+        <div class="feat-list">
+          <div class="feat-item">
+            <h4>Uncapped Desktop Sync (USB &amp; Wi-Fi)</h4>
+            <p>Gaming, Cinema, Ambient, and Audio modes with native 2 Mbps USB auto-connect and low-latency Wi-Fi switching, plus spatial placement under 2% CPU.</p>
+          </div>
+          <div class="feat-item">
+            <h4>9 Tuned Audio FX &amp; 3-Band Mixing</h4>
+            <p>Independently color Bass, Mid, and Treble bands, apply Aura color profiles, save custom presets, and tune speed, attack, release, and linked brightness.</p>
+          </div>
+          <div class="feat-item">
+            <h4>Clean Android Companion &amp; Sync Remote</h4>
+            <p>White spectrum, Aura wheel with custom swatches, Animated Modes, Daily Circadian Schedule, and remote PC Sync controls — zero phone microphone capture.</p>
+          </div>
+          <div class="feat-item">
+            <h4>Instant Bluetooth &amp; In-App Upgrades</h4>
+            <p>Scan, Ping to verify, and pair in one tap. Live offline detection greys out controls cleanly, and Settings → System updates both firmware and apps.</p>
+          </div>
         </div>
       </div>
     </section>
 
-    <section id="experience" class="section">
-      <div class="section-head reveal">
-        <h2>One lamp, every screen and pocket.</h2>
-        <p>Switch seamlessly between desktop immersion and mobile room control.</p>
-      </div>
-      <div class="showcase glass reveal">
-        <div class="showcase-tabs">
-          <button type="button" class="sc-tab active" data-img="assets/desk-sync.png">
-            <strong>Cinema &amp; Gaming Sync</strong>
-            <span>Matches your display's edge lighting in real time with configurable luminance, vibrance, and idle black-screen pause.</span>
-          </button>
-          <button type="button" class="sc-tab" data-img="assets/mobile-control.png">
-            <strong>Android Companion &amp; Audio Sync</strong>
-            <span>Full studio control on Android, plus Audio Visualizer unlocked automatically whenever your lamp is paired with a PC.</span>
-          </button>
-          <button type="button" class="sc-tab" data-img="assets/hero-lamp.png">
-            <strong>Autonomous Daily Light Curve</strong>
-            <span>Runs directly on the lamp from sunrise amber to crisp focus daylight and warm night ember — even with your PC off.</span>
-          </button>
-        </div>
-        <img id="showcaseImg" class="showcase-img" src="assets/desk-sync.png" alt="Lumio Experience" />
-      </div>
-    </section>
+    <!-- 5. DOWNLOADS + QR -->
+    <section id="downloads" class="section reveal">
+      <div class="eyebrow">Official Releases</div>
+      <h2 class="sec-title">Download Lumio <span id="dlVerTitle">v2.4.1.1</span></h2>
+      <p class="sec-sub">
+        Version labels and download links update automatically to track the latest verified build for Firmware, Windows, and Android.
+      </p>
 
-    <section id="downloads" class="section">
-      <div class="section-head reveal">
-        <h2>Download <span class="ver-pill">v2.3.0</span></h2>
-        <p>Always points to the newest verified release automatically. Includes silent wireless firmware updates.</p>
-      </div>
       <div class="dl-grid">
-        <div class="card glass col reveal" style="display:flex;flex-direction:column;gap:14px;">
-          <div class="dl-row">
-            <div>
-              <div style="font-weight:700;font-size:15px;">Lumio Sync for Windows (Installer)</div>
-              <div id="winSetupMeta" style="font-size:12px;color:var(--sub);">Recommended &bull; Windows 10 / 11 (x64)</div>
-            </div>
-            <a id="dlWinSetup" href="https://github.com/tsid001/lumio-releases/releases/latest/download/LumioSync-Setup.exe" class="btn btn-primary">Download .exe</a>
+        <div class="dl-card">
+          <div>
+            <span class="dl-badge" id="winSetupVer">Windows · v2.4.1.1</span>
+            <h3>Windows Installer</h3>
+            <p>Full Lumio Sync suite with USB auto-connect, 9 audio-reactive effects, system tray, global hotkeys, and optional startup launch.</p>
           </div>
-          <div class="dl-row">
-            <div>
-              <div style="font-weight:700;font-size:15px;">Lumio Sync for Windows (Portable)</div>
-              <div id="winPortMeta" style="font-size:12px;color:var(--sub);">No installation required &bull; Standalone .exe</div>
-            </div>
-            <a id="dlWinPort" href="https://github.com/tsid001/lumio-releases/releases/latest/download/LumioSync-Portable.exe" class="btn">Portable .exe</a>
-          </div>
-          <div class="dl-row">
-            <div>
-              <div style="font-weight:700;font-size:15px;">Lumio for Android</div>
-              <div id="apkMeta" style="font-size:12px;color:var(--sub);">Android 8.0+ &bull; Signed Release APK</div>
-            </div>
-            <a id="dlApk" href="https://github.com/tsid001/lumio-releases/releases/latest/download/LumioSync-Android.apk" class="btn">Download .apk</a>
-          </div>
+          <a id="dlWinSetup" href="https://github.com/tsid001/lumio-releases/releases/latest/download/LumioSync-Setup.exe" class="btn-primary" style="justify-content: center;">Download Setup.exe</a>
         </div>
 
-        <div class="card glass qr-box reveal">
-          <img src="assets/android-qr.png" alt="Scan to download Lumio Android APK" />
+        <div class="dl-card">
           <div>
-            <div style="font-weight:700;font-size:15px;">Scan for Android</div>
-            <div style="font-size:12.5px;color:var(--sub);margin-top:4px;">Point your phone camera to download the latest APK directly.</div>
+            <span class="dl-badge" id="winPortVer">Portable · v2.4.1.1</span>
+            <h3>Windows Portable</h3>
+            <p>Zero-install single executable for instant plug-and-play USB or Wi-Fi screen &amp; audio sync on any Windows 10/11 PC.</p>
           </div>
+          <a id="dlWinPortable" href="https://github.com/tsid001/lumio-releases/releases/latest/download/LumioSync-Portable.exe" class="btn-secondary" style="justify-content: center;">Download Portable.exe</a>
         </div>
+
+        <div class="dl-card">
+          <div>
+            <span class="dl-badge" id="apkVer">Android · v2.4.1.1</span>
+            <h3>Android App (APK)</h3>
+            <p>Native Liquid Glass controller with Bluetooth Quick Connect, Aura swatches, Daily Schedule, and PC Sync Remote.</p>
+          </div>
+          <a id="dlApk" href="https://github.com/tsid001/lumio-releases/releases/latest/download/LumioSync-Android.apk" class="btn-secondary" style="justify-content: center;">Download .APK</a>
+        </div>
+      </div>
+
+      <div class="sub-bar">
+        <div>
+          <span class="dl-badge" id="fwDlVer">Firmware · v2.4.1.1</span>
+          <div style="font-size: 16.5px; font-weight: 700; margin-top: 8px;">Lumio Lamp Firmware Binary</div>
+          <div style="font-size: 13px; color: var(--sub); margin-top: 3px;">Double-buffered DMA &amp; native USB/Wi-Fi sync. Usually installed automatically via Settings → System in either app.</div>
+        </div>
+        <a id="dlFirmware" href="https://github.com/tsid001/lumio-releases/releases/latest/download/lumio-firmware.bin" class="btn-secondary">Download Firmware .BIN</a>
+      </div>
+
+      <div class="qr-box">
+        <div>
+          <div class="eyebrow" style="margin-bottom: 4px;">Direct Mobile Install</div>
+          <div style="font-size: 17px; font-weight: 700;">Scan to Download on Android</div>
+          <div style="font-size: 13px; color: var(--sub); margin-top: 4px;">Point your phone camera at the QR code to download the latest signed Lumio APK directly.</div>
+        </div>
+        <img src="assets/android-qr.png" alt="Scan to download Lumio Android APK" class="qr-img" />
       </div>
     </section>
 
-    <section id="whats-new" class="section">
-      <div class="card glass reveal">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
-          <h3 style="margin:0;font-size:20px;">What's New in <span class="ver-pill">v2.3.0</span></h3>
-          <span style="font-size:12px;color:var(--mint);font-weight:600;">Firmware v1.7 Compatible</span>
+    <!-- 6. SPECS -->
+    <section id="specs" class="section reveal">
+      <div class="eyebrow">Architecture</div>
+      <h2 class="sec-title">Technical Specifications</h2>
+      <div class="specs-grid">
+        <div class="spec-row"><span class="spec-k">Current Firmware</span><span class="spec-v" id="fwSpecVer">v2.4.1.1</span></div>
+        <div class="spec-row"><span class="spec-k">Lighting Engine</span><span class="spec-v">400+ FPS USB / Low-Latency Wi-Fi DMA</span></div>
+        <div class="spec-row"><span class="spec-k">White Range</span><span class="spec-v">2000K – 6500K Smooth Kelvin</span></div>
+        <div class="spec-row"><span class="spec-k">Audio Visualizer</span><span class="spec-v">Desktop Loopback · 9 FX · 3-Band Mix</span></div>
+        <div class="spec-row"><span class="spec-k">Sync Protocol</span><span class="spec-v">Binary 2 Mbps USB + Auth UDP</span></div>
+        <div class="spec-row"><span class="spec-k">Wireless Pairing</span><span class="spec-v">Bluetooth Low Energy + Local Wi-Fi</span></div>
+        <div class="spec-row"><span class="spec-k">Desktop Support</span><span class="spec-v">Windows 10 / 11 (x64)</span></div>
+        <div class="spec-row"><span class="spec-k">Mobile Support</span><span class="spec-v">Android 8.0+ (API 26–35)</span></div>
+        <div class="spec-row"><span class="spec-k">Telemetry &amp; Cloud</span><span class="spec-v">None · 100% Offline Local</span></div>
+        <div class="spec-row"><span class="spec-k">Updates</span><span class="spec-v">Manual Wireless OTA &amp; Self-Upgrade</span></div>
+      </div>
+    </section>
+
+    <!-- 7. FAQ -->
+    <section id="faq" class="section reveal">
+      <div class="eyebrow">Support</div>
+      <h2 class="sec-title">Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <div class="faq-item">
+          <button type="button" class="faq-q"><span>Does Lumio send any screen or audio data to the internet?</span><span>+</span></button>
+          <div class="faq-a">Never. Desktop screen sampling and loopback audio analysis run strictly in local RAM on your PC and stream directly over USB or your local Wi-Fi network to your lamp.</div>
         </div>
-        <div id="whatsNewList" class="grid-2" style="font-size:13.5px;color:var(--sub);line-height:1.6;">
-          <div>
-            <strong style="color:var(--text);">Zero-Freeze Desktop Engine</strong><br/>
-            Fixed Windows COM apartment conflicts and moved config disk writes &amp; heartbeats off the UI thread for instant slider response.
-          </div>
-          <div>
-            <strong style="color:var(--text);">Native Android App + Audio Visualizer</strong><br/>
-            Launched signed Android APK with conditional Sync tab (unlocked when PC-paired) and real-time microphone visualizer.
-          </div>
-          <div>
-            <strong style="color:var(--text);">Smart PC &amp; Android Governance</strong><br/>
-            Automatic controller handoff ensures Desktop and Android never conflict on the lamp.
-          </div>
-          <div>
-            <strong style="color:var(--text);">Silent Wireless &amp; App Self-Updates</strong><br/>
-            Permission-prompted wireless ESP32-C3 OTA updates and in-app self-updaters for both Windows and Android.
-          </div>
+        <div class="faq-item">
+          <button type="button" class="faq-q"><span>Should I use USB or Wi-Fi for Gaming and Audio Sync?</span><span>+</span></button>
+          <div class="faq-a">For everyday control, Wi-Fi works seamlessly. For ultra-fluid 400+ FPS Gaming and Audio modes, connecting via USB delivers zero packet jitter and instant response — Lumio Sync will prompt you automatically when switching modes.</div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-q"><span>How do Desktop and Android apps coordinate control?</span><span>+</span></button>
+          <div class="faq-a">When paired with your PC, the Android app displays a dedicated Sync tab to toggle and control Desktop Sync modes remotely without requiring phone microphone access. Turning sync off cleanly returns the lamp to standalone mode.</div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-q"><span>How do I update my lamp firmware or app?</span><span>+</span></button>
+          <div class="faq-a">Open Settings → System in either Lumio Sync (Windows) or Lumio (Android) and tap "Check for Updates". You can upgrade lamp firmware and app binaries independently in one click.</div>
         </div>
       </div>
     </section>
 
     <footer>
-      Lumio &bull; Crafted by <strong>TSR</strong> &bull; <a href="https://github.com/tsid001/lumio-releases/releases" style="text-decoration:underline;">Release Archive</a>
+      Lumio Smart Lighting Ecosystem · Engineered by TSR · 100% Offline Local Control
     </footer>
-  </div>
+  </main>
 
   <script>
     (() => {
-      // Scroll reveal animations
-      const obs = new IntersectionObserver(entries => {
-        entries.forEach(e => { if (e.isIntersecting) e.target.classList.add("in"); });
-      }, { threshold: 0.1 });
-      document.querySelectorAll(".reveal").forEach(el => obs.observe(el));
+      // Interactive Lighting Stage Moods
+      const MOODS = [
+        { name: "Warm Cozy",       rgb: [255, 188, 107], grad: "radial-gradient(circle, rgba(255,188,107,0.50) 0%, transparent 68%)" },
+        { name: "Aurora",          rgb: [52, 211, 153],  grad: "radial-gradient(circle, rgba(0,210,145,0.48) 0%, rgba(128,70,235,0.28) 42%, transparent 72%)" },
+        { name: "Gaming Sync",     rgb: [56, 189, 248],  grad: "radial-gradient(circle, rgba(56,189,248,0.50) 0%, rgba(236,72,153,0.30) 45%, transparent 72%)" },
+        { name: "Upward Surge",    rgb: [168, 85, 247],  grad: "radial-gradient(circle, rgba(168,85,247,0.50) 0%, rgba(52,211,153,0.28) 45%, transparent 72%)" },
+        { name: "Liquid Fountain", rgb: [45, 212, 191],  grad: "radial-gradient(circle, rgba(45,212,191,0.48) 0%, rgba(59,130,246,0.30) 45%, transparent 72%)" },
+        { name: "Sunset Embers",   rgb: [255, 111, 92],  grad: "radial-gradient(circle, rgba(255,122,42,0.52) 0%, rgba(196,38,78,0.30) 45%, transparent 72%)" }
+      ];
+      const moodBar = document.getElementById("moodBar");
+      const stageAura = document.getElementById("stageAura");
+      const pageGlow = document.getElementById("pageGlow");
 
-      // Interactive showcase switcher
-      const scImg = document.getElementById("showcaseImg");
-      document.querySelectorAll(".sc-tab").forEach(btn => {
-        btn.onclick = () => {
-          document.querySelectorAll(".sc-tab").forEach(b => b.classList.remove("active"));
-          btn.classList.add("active");
-          scImg.style.opacity = "0.35";
-          setTimeout(() => { scImg.src = btn.dataset.img; scImg.style.opacity = "1"; }, 140);
+      MOODS.forEach((m, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "mood-pill" + (idx === 0 ? " active" : "");
+        b.innerHTML = `<span class="mood-dot" style="background:rgb(${m.rgb.join(",")});box-shadow:0 0 10px rgb(${m.rgb.join(",")});"></span><span>${m.name}</span>`;
+        b.onclick = () => {
+          moodBar.querySelectorAll(".mood-pill").forEach(x => x.classList.remove("active"));
+          b.classList.add("active");
+          stageAura.style.background = m.grad;
+          document.documentElement.style.setProperty("--accent-rgb", m.rgb.join(","));
+          pageGlow.style.background =
+            `radial-gradient(65% 42% at 50% 0%, rgba(${m.rgb.join(",")},0.15) 0%, transparent 72%),` +
+            `radial-gradient(42% 36% at 88% 22%, rgba(52,211,153,0.07) 0%, transparent 70%),` +
+            `linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),` +
+            `linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px)`;
+          pageGlow.style.backgroundSize = "auto, auto, 56px 56px, 56px 56px";
+        };
+        moodBar.appendChild(b);
+      });
+
+      // FAQ Accordion
+      document.querySelectorAll(".faq-item .faq-q").forEach(q => {
+        q.onclick = () => {
+          const item = q.parentElement;
+          const isOpen = item.classList.contains("open");
+          document.querySelectorAll(".faq-item").forEach(x => {
+            x.classList.remove("open");
+            x.querySelector(".faq-q span:last-child").textContent = "+";
+          });
+          if (!isOpen) {
+            item.classList.add("open");
+            q.querySelector("span:last-child").textContent = "−";
+          }
         };
       });
 
-      // Auto-select latest release version & sizes
-      const fmtMb = b => b ? `${(b / (1024 * 1024)).toFixed(2)} MB` : "";
-      fetch("https://api.github.com/repos/tsid001/lumio-releases/releases/latest")
+      // Scroll Reveal
+      const io = new IntersectionObserver(entries => {
+        entries.forEach(e => { if (e.isIntersecting) e.target.classList.add("in"); });
+      }, { threshold: 0.12 });
+      document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+      // Auto-update Firmware, Windows Desktop & Android versions and download URLs
+      const CDN_BASE = "https://github.com/tsid001/lumio-releases/releases/latest/download";
+      const fmtVer = (v) => {
+        if (!v) return "";
+        const s = String(v).trim();
+        return s.startsWith("v") ? s : `v${s}`;
+      };
+      const verParts = (v) => String(v || "0").replace(/^v/i, "").split(".").map(n => parseInt(n, 10) || 0);
+      const isNewer = (a, b) => {
+        const pa = verParts(a), pb = verParts(b);
+        const len = Math.max(pa.length, pb.length);
+        for (let i = 0; i < len; i++) {
+          const da = pa[i] || 0, db = pb[i] || 0;
+          if (da !== db) return da > db;
+        }
+        return false;
+      };
+      const setText = (id, text) => {
+        const el = document.getElementById(id);
+        if (el && text) el.textContent = text;
+      };
+      const setHref = (id, url) => {
+        const el = document.getElementById(id);
+        if (el && url) el.href = url;
+      };
+
+      let bestHeadline = "";
+      function applyManifest(mf) {
+        if (!mf || typeof mf !== "object") return false;
+        const fw = fmtVer(mf.firmwareVersion || mf.version);
+        const win = fmtVer(mf.desktopVersion || mf.windowsVersion || fw);
+        const apk = fmtVer(mf.androidVersion || mf.apkVersion || fw);
+        const top = fmtVer(mf.releaseVersion || mf.desktopVersion || mf.firmwareVersion || mf.androidVersion || mf.version);
+        if (!top) return false;
+        if (bestHeadline && !isNewer(top, bestHeadline) && top !== bestHeadline) return true;
+        bestHeadline = top;
+
+        setText("liveVerBadge", `Latest Release · ${top}`);
+        setText("dlVerTitle", top);
+        if (fw) {
+          setText("fwVerBadge", fw);
+          setText("fwDlVer", `Firmware · ${fw}`);
+          setText("fwSpecVer", fw);
+        }
+        if (win) {
+          setText("winVerBadge", win);
+          setText("winSetupVer", `Windows · ${win}`);
+          setText("winPortVer", `Portable · ${win}`);
+        }
+        if (apk) {
+          setText("apkVerBadge", apk);
+          setText("apkVer", `Android · ${apk}`);
+        }
+        if (mf.desktopSetupUrl || mf.desktopSetupAsset) {
+          const u = mf.desktopSetupUrl || `${CDN_BASE}/${mf.desktopSetupAsset}`;
+          setHref("dlWinSetup", u);
+          setHref("heroWinBtn", u);
+        }
+        if (mf.desktopPortableUrl || mf.desktopPortableAsset) {
+          setHref("dlWinPortable", mf.desktopPortableUrl || `${CDN_BASE}/${mf.desktopPortableAsset}`);
+        }
+        if (mf.androidUrl || mf.androidAsset) {
+          const u = mf.androidUrl || `${CDN_BASE}/${mf.androidAsset}`;
+          setHref("dlApk", u);
+          setHref("heroApkBtn", u);
+        }
+        if (mf.firmwareUrl || mf.firmwareAsset) {
+          setHref("dlFirmware", mf.firmwareUrl || `${CDN_BASE}/${mf.firmwareAsset}`);
+        }
+        return true;
+      }
+
+      // 1) Local Pages manifest (zero rate limit, instant)
+      const localCheck = fetch("lumio_manifest.json", { cache: "no-store" })
         .then(r => r.ok ? r.json() : null)
-        .then(rel => {
-          if (!rel || !rel.tag_name) return;
-          document.querySelectorAll(".ver-pill").forEach(el => el.textContent = rel.tag_name);
-          const assets = rel.assets || [];
-          const findAsset = pred => assets.find(a => pred((a.name || "").toLowerCase()));
-          const setup = findAsset(n => n.endsWith(".exe") && n.includes("setup"));
-          const port = findAsset(n => n.endsWith(".exe") && n.includes("portable"));
-          const apk = findAsset(n => n.endsWith(".apk"));
-          if (setup) {
-            document.getElementById("dlWinSetup").href = setup.browser_download_url;
-            document.getElementById("heroWinBtn").href = setup.browser_download_url;
-            document.getElementById("winSetupMeta").textContent = `${rel.tag_name} • ${fmtMb(setup.size)} • Windows 10 / 11 (x64)`;
-          }
-          if (port) {
-            document.getElementById("dlWinPort").href = port.browser_download_url;
-            document.getElementById("winPortMeta").textContent = `${rel.tag_name} • ${fmtMb(port.size)} • Standalone .exe`;
-          }
-          if (apk) {
-            document.getElementById("dlApk").href = apk.browser_download_url;
-            document.getElementById("heroApkBtn").href = apk.browser_download_url;
-            document.getElementById("apkMeta").textContent = `${rel.tag_name} • ${fmtMb(apk.size)} • Android 8.0+`;
-          }
-        })
-        .catch(() => {});
+        .then(mf => mf ? applyManifest(mf) : false)
+        .catch(() => false);
+
+      // 2) Latest GitHub Release manifest (always fresh even if Pages lags)
+      const releaseManifestCheck = fetch(`${CDN_BASE}/lumio_manifest.json`, { cache: "no-store" })
+        .then(r => r.ok ? r.json() : null)
+        .then(mf => mf ? applyManifest(mf) : false)
+        .catch(() => false);
+
+      // 3) GitHub REST API fallback if neither manifest loaded
+      Promise.all([localCheck, releaseManifestCheck]).then(([okLocal, okRemote]) => {
+        if (okLocal || okRemote) return;
+        fetch("https://api.github.com/repos/tsid001/lumio-releases/releases/latest")
+          .then(r => r.ok ? r.json() : null)
+          .then(rel => {
+            if (!rel) return;
+            const v = fmtVer(rel.tag_name);
+            if (v) applyManifest({ releaseVersion: v, firmwareVersion: v, desktopVersion: v, androidVersion: v });
+            (rel.assets || []).forEach(a => {
+              const n = (a.name || "").toLowerCase();
+              if (n.includes("setup") && n.endsWith(".exe")) {
+                setHref("dlWinSetup", a.browser_download_url);
+                setHref("heroWinBtn", a.browser_download_url);
+              } else if (n.includes("portable") && n.endsWith(".exe")) {
+                setHref("dlWinPortable", a.browser_download_url);
+              } else if (n.endsWith(".apk")) {
+                setHref("dlApk", a.browser_download_url);
+                setHref("heroApkBtn", a.browser_download_url);
+              } else if (n.endsWith(".bin")) {
+                setHref("dlFirmware", a.browser_download_url);
+              }
+            });
+          })
+          .catch(() => {});
+      });
     })();
   </script>
 </body>
