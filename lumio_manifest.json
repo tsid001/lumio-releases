@@ -5,7 +5,7 @@
   "desktopVersion": "2.4.1.1",
   "androidVersion": "2.4.1.1",
   "androidVersionCode": 2040101,
-  "firmwareAsset": "lumio-firmware.bin",
+  "firmwareAsset": "lumio_esp32c3.bin",
   "desktopSetupAsset": "LumioSync-Setup.exe",
   "desktopPortableAsset": "LumioSync-Portable.exe",
   "androidAsset": "LumioSync-Android.apk"
