@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order Lumio — Checkout</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <style>
+    :root {
+      --bg: #F6F6F4; --card: #FFFFFF; --border: #E4E4DF; --border-strong: #C9C9C2;
+      --text: #111111; --muted: #5C5C58; --subtle: #8A8A84;
+      --ok-bg: #ECFDF3; --ok-text: #067647; --ok-border: #ABEFC6;
+      --err-text: #B42318;
+      --font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 14.5px; line-height: 1.55; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+    .hidden { display: none !important; }
+    .container { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+
+    .header { position: sticky; top: 0; z-index: 40; background: #FFFFFF; border-bottom: 1px solid var(--border); }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+    .brand img { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--border); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 18px; border-radius: 8px; border: 1px solid var(--border-strong);
+      background: #FFFFFF; font-weight: 600; font-size: 14px; cursor: pointer;
+    }
+    .btn-primary { background: var(--text); color: #FFFFFF; border-color: var(--text); }
+    .btn-primary:hover { background: #2B2B29; }
+    .btn-sm { padding: 6px 12px; font-size: 12.5px; }
+    .btn-copy { padding: 4px 10px; font-size: 12px; border: 1px solid var(--border-strong); border-radius: 6px; background: #FFFFFF; cursor: pointer; }
+    .btn-full { width: 100%; }
+
+    .page-title { padding: 34px 0 18px; }
+    .page-title h1 { margin: 0 0 4px; font-size: 28px; letter-spacing: -0.025em; }
+    .page-title p { margin: 0; color: var(--muted); }
+
+    .order-grid { display: grid; grid-template-columns: 1.18fr 0.82fr; gap: 28px; align-items: start; padding-bottom: 64px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field-full { grid-column: 1 / -1; }
+    .field label { font-size: 12.5px; font-weight: 600; }
+    .input, .select, .textarea { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border-strong); background: #FFFFFF; outline: none; }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--text); }
+    .textarea { resize: vertical; min-height: 74px; }
+
+    .seg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .seg-btn {
+      padding: 11px 10px; border-radius: 8px; border: 1px solid var(--border-strong);
+      background: #FFFFFF; font-weight: 600; font-size: 13px; cursor: pointer; text-align: center;
+    }
+    .seg-btn.active { background: var(--text); color: #FFFFFF; border-color: var(--text); }
+
+    .pay-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+    .pay-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+    .pay-row:last-of-type { border-bottom: none; }
+    .pay-val { font-weight: 600; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; display: flex; align-items: center; gap: 8px; }
+
+    .sum-row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+    .sum-total { display: flex; justify-content: space-between; padding: 13px 0 8px; font-size: 17px; font-weight: 700; }
+    .sum-advance { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin: 10px 0 16px; font-size: 13.5px; }
+    .badge { display: inline-flex; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: var(--bg); border: 1px solid var(--border); }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+    .err { color: var(--err-text); font-size: 13px; margin-top: 8px; }
+
+    .modal-backdrop { position: fixed; inset: 0; z-index: 80; background: rgba(17,17,17,0.45); display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .modal { width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto; background: #FFFFFF; border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+    .progress-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0; }
+    .step-box { padding: 8px; border-radius: 8px; border: 1px solid var(--border); font-size: 11px; text-align: center; color: var(--subtle); background: var(--bg); }
+    .step-box.done { background: var(--text); color: #FFFFFF; border-color: var(--text); font-weight: 600; }
+
+    footer { border-top: 1px solid var(--border); padding: 26px 0; font-size: 13px; color: var(--muted); background: #FFFFFF; }
+    @media (max-width: 860px) { .order-grid, .form-grid, .seg-row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand"><img src="assets/logo.png" alt="Lumio" /><span>Lumio</span></a>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <a href="manual.html" class="btn btn-sm">User Manual</a>
+        <button id="openTrackBtn" type="button" class="btn btn-sm">Track Order</button>
+        <a href="index.html" class="btn btn-sm">← Back</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-title">
+      <h1>Order Lumio</h1>
+      <p>Complete your delivery details and confirm with ৳1,000 advance (or full payment). Shipped via Steadfast or Pathao.</p>
+    </div>
+
+    <form id="orderForm" class="order-grid" novalidate>
+      <div class="card">
+        <div style="font-weight:700;font-size:16px;margin-bottom:14px;">1. Package &amp; Delivery Details</div>
+        <div class="form-grid">
+          <div class="field field-full">
+            <label for="orderProduct">Package</label>
+            <select id="orderProduct" class="select"></select>
+          </div>
+          <div class="field">
+            <label for="orderQty">Quantity</label>
+            <input id="orderQty" type="number" min="1" max="10" value="1" class="input" />
+          </div>
+          <div class="field">
+            <label for="orderCourier">Preferred Courier</label>
+            <select id="orderCourier" class="select">
+              <option value="Steadfast">Steadfast</option>
+              <option value="Pathao">Pathao</option>
+            </select>
+          </div>
+          <div class="field field-full">
+            <label for="orderZone">Delivery Area</label>
+            <select id="orderZone" class="select"></select>
+          </div>
+          <div class="field">
+            <label for="custName">Full Name *</label>
+            <input id="custName" type="text" class="input" placeholder="Your full name" required />
+          </div>
+          <div class="field">
+            <label for="custPhone">Mobile Number *</label>
+            <input id="custPhone" type="tel" class="input" placeholder="01XXXXXXXXX" required />
+          </div>
+          <div class="field">
+            <label for="custDistrict">District *</label>
+            <select id="custDistrict" class="select"></select>
+          </div>
+          <div class="field">
+            <label for="custNote">Delivery Note (optional)</label>
+            <input id="custNote" type="text" class="input" placeholder="Landmark, preferred time" />
+          </div>
+          <div class="field field-full">
+            <label for="custAddress">Full Delivery Address *</label>
+            <textarea id="custAddress" class="textarea" placeholder="House / Flat, Road, Area / Thana" required></textarea>
+          </div>
+        </div>
+
+        <div style="font-weight:700;font-size:16px;margin:24px 0 12px;">2. Payment Option</div>
+        <div class="seg-row" id="payOptionRow">
+          <button type="button" class="seg-btn active" data-opt="advance">Advance Payment (৳1,000)</button>
+          <button type="button" class="seg-btn" data-opt="full">Full Payment Now</button>
+        </div>
+
+        <div class="seg-row" id="payMethodRow">
+          <button type="button" class="seg-btn active" data-method="bkash">bKash</button>
+          <button type="button" class="seg-btn" data-method="bank">AB Bank Transfer</button>
+        </div>
+
+        <div class="pay-box">
+          <div class="pay-row"><span style="color:var(--muted);">Account Name</span><span class="pay-val" id="payAccName">Efazul Islam</span></div>
+          <div class="pay-row"><span style="color:var(--muted);">Account No</span><span class="pay-val"><span id="payAccNo">4018 26644 3300</span><button type="button" class="btn-copy" data-copy="payAccNo">Copy</button></span></div>
+          <div class="pay-row"><span style="color:var(--muted);">Branch</span><span class="pay-val" id="payBranch" style="font-family:inherit;">AB Bank, Gazipur</span></div>
+          <div class="pay-row"><span style="color:var(--muted);">bKash</span><span class="pay-val"><span id="payBkash">+8801998532970</span><button type="button" class="btn-copy" data-copy="payBkash">Copy</button></span></div>
+          <div class="pay-row"><span style="color:var(--muted);">Reference</span><span class="pay-val"><span id="payRef">Lumio_Desk</span><button type="button" class="btn-copy" data-copy="payRef">Copy</button></span></div>
+          <div id="payNote" style="margin-top:8px;font-size:12.5px;color:var(--muted);"></div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="senderNumber">Sender Number / Account *</label>
+            <input id="senderNumber" type="text" class="input" placeholder="e.g. 017XXXXXXXX" required />
+          </div>
+          <div class="field">
+            <label for="trxId">Transaction ID (TrxID) *</label>
+            <input id="trxId" type="text" class="input" placeholder="e.g. BK9X4M2P7Q" required />
+          </div>
+        </div>
+      </div>
+
+      <aside class="card" style="position:sticky;top:88px;">
+        <div style="font-weight:700;font-size:16px;margin-bottom:12px;">Order Summary</div>
+        <div class="sum-row"><span id="sumItem">Lumio Ambient Desk Lamp × 1</span><strong id="sumSub">৳1,500</strong></div>
+        <div class="sum-row"><span id="sumZone">Inside Dhaka City</span><span id="sumFee">৳80</span></div>
+        <div class="sum-row"><span style="color:var(--muted);">Courier</span><strong id="sumCourier">Steadfast</strong></div>
+        <div class="sum-total"><span>Total Order Value</span><span id="sumTotal">৳1,580</span></div>
+        <div class="sum-advance">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span>Pay Now (Advance)</span><strong id="sumNow">৳1,000</strong></div>
+          <div style="display:flex;justify-content:space-between;color:var(--muted);"><span>Due on Delivery</span><span id="sumDue">৳580</span></div>
+        </div>
+        <button id="submitBtn" type="submit" class="btn btn-primary btn-full">Confirm Order</button>
+        <div id="orderErr" class="err hidden"></div>
+      </aside>
+    </form>
+  </main>
+
+  <footer>
+    <div class="container" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+      <span id="footerNote">Lumio Ambient Desk Lighting · Engineered by TSR</span>
+      <div style="display:flex;gap:18px;">
+        <a href="index.html">Home</a>
+        <a href="manual.html">User Manual</a>
+        <a href="index.html#downloads">Downloads</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Receipt Modal -->
+  <div id="receiptModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="margin:0;">Order Confirmed</h3>
+        <button id="closeReceiptBtn" type="button" class="btn btn-sm">&times;</button>
+      </div>
+      <div class="badge badge-ok" style="margin-bottom:12px;">Order ID: <strong id="recId"></strong></div>
+      <p style="margin:0 0 12px;color:var(--muted);font-size:13.5px;">Save your Order ID to check confirmation and courier tracking anytime.</p>
+      <div id="recBody"></div>
+      <div style="display:flex;gap:8px;margin-top:16px;">
+        <button type="button" class="btn" style="flex:1;" onclick="window.print()">Print Receipt</button>
+        <button id="recTrackBtn" type="button" class="btn btn-primary" style="flex:1;">Track Order</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Track Order Modal -->
+  <div id="trackModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="margin:0;">Track Order</h3>
+        <button id="closeTrackBtn" type="button" class="btn btn-sm">&times;</button>
+      </div>
+      <form id="trackForm" style="display:flex;gap:8px;margin-bottom:12px;">
+        <input id="trackQuery" class="input" placeholder="Order ID (LUM-...) or Phone" required />
+        <button type="submit" class="btn btn-primary btn-sm">Find</button>
+      </form>
+      <div id="trackResult" style="font-size:13.5px;color:var(--muted);">Enter your Order ID or mobile number to view status.</div>
+    </div>
+  </div>
+
+  <script src="store.js"></script>
+  <script>
+    (async () => {
+      const store = window.LumioStore;
+      const $ = (id) => document.getElementById(id);
+      const cfg = await store.loadConfig();
+      const params = new URLSearchParams(location.search);
+
+      $("payAccName").textContent = cfg.payment.accountName;
+      $("payAccNo").textContent = cfg.payment.accountNo;
+      $("payBranch").textContent = cfg.payment.branch;
+      $("payBkash").textContent = cfg.payment.bkash;
+      $("payRef").textContent = cfg.payment.reference;
+      $("payNote").textContent = cfg.payment.note || "";
+      $("footerNote").textContent = cfg.footerNote || "";
+
+      $("orderProduct").innerHTML = (cfg.products || []).map(p => `<option value="${p.id}">${p.name} — ${store.formatBDT(p.price, p.currency)}</option>`).join("");
+      const preProd = params.get("product");
+      if (preProd && (cfg.products || []).some(p => p.id === preProd)) $("orderProduct").value = preProd;
+
+      $("orderZone").innerHTML = (cfg.deliveryZones || []).map(z => `<option value="${z.id}">${z.label} (${store.formatBDT(z.fee)})</option>`).join("");
+      $("custDistrict").innerHTML = store.BD_DISTRICTS.map(d => `<option value="${d}">${d}</option>`).join("");
+
+      let paymentOption = "advance";
+      let paymentMethod = "bkash";
+
+      function calc() {
+        const prod = cfg.products.find(p => p.id === $("orderProduct").value) || cfg.products[0];
+        const zone = cfg.deliveryZones.find(z => z.id === $("orderZone").value) || cfg.deliveryZones[0];
+        const qty = Math.max(1, Math.min(10, parseInt($("orderQty").value, 10) || 1));
+        const subtotal = prod.price * qty;
+        const deliveryFee = zone.fee;
+        const total = subtotal + deliveryFee;
+        const advCfg = Number(cfg.advancePayment) || 1000;
+        const advanceAmount = paymentOption === "full" ? total : Math.min(advCfg, total);
+        const dueOnDelivery = Math.max(0, total - advanceAmount);
+        return { prod, zone, qty, subtotal, deliveryFee, total, advanceAmount, dueOnDelivery };
+      }
+
+      function renderSummary() {
+        const c = calc();
+        $("sumItem").textContent = `${c.prod.name} × ${c.qty}`;
+        $("sumSub").textContent = store.formatBDT(c.subtotal);
+        $("sumZone").textContent = c.zone.label;
+        $("sumFee").textContent = store.formatBDT(c.deliveryFee);
+        $("sumCourier").textContent = $("orderCourier").value;
+        $("sumTotal").textContent = store.formatBDT(c.total);
+        $("sumNow").textContent = store.formatBDT(c.advanceAmount);
+        $("sumDue").textContent = store.formatBDT(c.dueOnDelivery);
+      }
+
+      $("orderProduct").onchange = renderSummary;
+      $("orderZone").onchange = renderSummary;
+      $("orderQty").oninput = renderSummary;
+      $("orderCourier").onchange = renderSummary;
+
+      document.querySelectorAll("#payOptionRow .seg-btn").forEach(b => {
+        b.onclick = () => {
+          document.querySelectorAll("#payOptionRow .seg-btn").forEach(x => x.classList.remove("active"));
+          b.classList.add("active");
+          paymentOption = b.dataset.opt;
+          renderSummary();
+        };
+      });
+      document.querySelectorAll("#payMethodRow .seg-btn").forEach(b => {
+        b.onclick = () => {
+          document.querySelectorAll("#payMethodRow .seg-btn").forEach(x => x.classList.remove("active"));
+          b.classList.add("active");
+          paymentMethod = b.dataset.method;
+        };
+      });
+      document.querySelectorAll(".btn-copy").forEach(b => {
+        b.onclick = async () => {
+          const el = $(b.dataset.copy);
+          if (!el) return;
+          try { await navigator.clipboard.writeText(el.textContent.trim()); const p = b.textContent; b.textContent = "Copied"; setTimeout(() => b.textContent = p, 1400); } catch {}
+        };
+      });
+      renderSummary();
+
+      let lastId = "";
+      $("orderForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const err = $("orderErr");
+        err.classList.add("hidden");
+        const customerName = $("custName").value.trim();
+        const phone = store.normalizePhone($("custPhone").value);
+        const address = $("custAddress").value.trim();
+        const senderNumber = $("senderNumber").value.trim();
+        const trxId = $("trxId").value.trim().toUpperCase();
+        if (!customerName) { err.textContent = "Please enter your full name."; err.classList.remove("hidden"); return; }
+        if (!phone) { err.textContent = "Enter a valid mobile number (01XXXXXXXXX)."; err.classList.remove("hidden"); return; }
+        if (!address) { err.textContent = "Please enter your full delivery address."; err.classList.remove("hidden"); return; }
+        if (!senderNumber || !trxId) { err.textContent = "Please enter your Sender Number and TrxID to confirm payment."; err.classList.remove("hidden"); return; }
+
+        $("submitBtn").disabled = true;
+        $("submitBtn").textContent = "Submitting...";
+        const c = calc();
+        const order = await store.createOrder({
+          productId: c.prod.id, productName: c.prod.name, unitPrice: c.prod.price, qty: c.qty,
+          subtotal: c.subtotal, zoneId: c.zone.id, zoneLabel: c.zone.label, deliveryFee: c.deliveryFee,
+          total: c.total, advanceAmount: c.advanceAmount, dueOnDelivery: c.dueOnDelivery, paymentOption,
+          customerName, phone, district: $("custDistrict").value, address, note: $("custNote").value.trim(),
+          paymentMethod, senderNumber, trxId, reference: cfg.payment.reference,
+          courier: $("orderCourier").value
+        }, cfg);
+        $("submitBtn").disabled = false;
+        $("submitBtn").textContent = "Confirm Order";
+
+        lastId = order.id;
+        $("recId").textContent = order.id;
+        $("recBody").innerHTML = `
+          <div class="sum-row"><span>Customer</span><strong>${order.customerName}</strong></div>
+          <div class="sum-row"><span>Package</span><span>${order.productName} × ${order.qty}</span></div>
+          <div class="sum-row"><span>Courier</span><strong>${order.courier}</strong></div>
+          <div class="sum-row"><span>Total</span><strong>${store.formatBDT(order.total)}</strong></div>
+          <div class="sum-row"><span>Paid (${order.paymentOption})</span><strong>${store.formatBDT(order.advanceAmount)}</strong></div>
+          <div class="sum-row"><span>Due on Delivery</span><span>${store.formatBDT(order.dueOnDelivery)}</span></div>
+          <div class="sum-row"><span>TrxID / Ref</span><span style="font-family:monospace;">${order.trxId} · ${order.reference}</span></div>
+        `;
+        $("receiptModal").classList.remove("hidden");
+        $("orderForm").reset();
+        renderSummary();
+      };
+
+      $("closeReceiptBtn").onclick = () => $("receiptModal").classList.add("hidden");
+      $("recTrackBtn").onclick = () => { $("receiptModal").classList.add("hidden"); $("trackQuery").value = lastId; $("trackModal").classList.remove("hidden"); $("trackForm").dispatchEvent(new Event("submit")); };
+
+      const STEPS = ["pending", "confirmed", "shipped", "delivered"];
+      $("openTrackBtn").onclick = () => $("trackModal").classList.remove("hidden");
+      $("closeTrackBtn").onclick = () => $("trackModal").classList.add("hidden");
+      $("trackForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const q = $("trackQuery").value.trim();
+        $("trackResult").textContent = "Searching...";
+        const list = await store.trackOrders(q, cfg);
+        if (!list.length) { $("trackResult").textContent = `No order found for "${q}".`; return; }
+        $("trackResult").innerHTML = list.map(o => {
+          const map = { pending: 0, confirmed: 1, packed: 1, shipped: 2, delivered: 3, cancelled: -1 };
+          const idx = map[o.orderStatus] ?? 0;
+          const bar = idx >= 0 ? `<div class="progress-steps">${STEPS.map((st, i) => `<div class="step-box ${i <= idx ? "done" : ""}">${st}</div>`).join("")}</div>` : `<div class="badge">Cancelled</div>`;
+          return `<div style="border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;"><strong style="font-family:monospace;">${o.id}</strong><span class="badge">${(o.paymentStatus || "").replace("_", " ")}</span></div>
+            <div style="margin-top:4px;">${o.productName} × ${o.qty} · <strong>${store.formatBDT(o.total)}</strong> (Due: ${store.formatBDT(o.dueOnDelivery || 0)})</div>
+            ${bar}
+            <div style="font-size:12.5px;color:var(--muted);">Courier: <strong>${o.courier || "—"}</strong>${o.trackingId ? ` · Tracking: ${o.trackingId}` : ""}</div>
+          </div>`;
+        }).join("");
+      };
+    })();
+  </script>
+</body>
+</html>
