@@ -3,25 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lumio Admin — Orders, Pricing &amp; Content</title>
+  <title>Lumio Admin</title>
   <link rel="icon" type="image/png" href="assets/favicon.png" />
   <style>
     :root {
-      --bg: #F6F6F4;
-      --card: #FFFFFF;
-      --border: #E4E4DF;
-      --border-strong: #C8C8C0;
-      --text: #111111;
-      --muted: #5C5C58;
-      --ok-bg: #ECFDF3;
-      --ok-text: #067647;
-      --ok-border: #ABEFC6;
-      --warn-bg: #FFFAEB;
-      --warn-text: #B54708;
-      --warn-border: #FEDF89;
-      --err-bg: #FEF3F2;
-      --err-text: #B42318;
-      --err-border: #FECDCA;
+      --bg: #F6F6F4; --card: #FFFFFF; --border: #E4E4DF; --border-strong: #C9C9C2;
+      --text: #111111; --muted: #5C5C58;
+      --ok-bg: #ECFDF3; --ok-text: #067647; --ok-border: #ABEFC6;
+      --warn-bg: #FFFAEB; --warn-text: #B54708; --warn-border: #FEDF89;
+      --err-bg: #FEF3F2; --err-text: #B42318; --err-border: #FECDCA;
       --font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
     * { box-sizing: border-box; }
@@ -30,111 +20,82 @@
     button, input, select, textarea { font-family: inherit; font-size: inherit; }
     .hidden { display: none !important; }
 
-    .topbar {
-      position: sticky; top: 0; z-index: 30;
-      background: #FFFFFF; border-bottom: 1px solid var(--border);
-      padding: 0 24px; height: 60px;
-      display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+    .topbar { position: sticky; top: 0; z-index: 30; background: #FFFFFF; border-bottom: 1px solid var(--border); padding: 0 22px; height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15.5px; }
     .brand img { width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--border); }
-    .wrap { max-width: 1180px; margin: 0 auto; padding: 24px; }
+    .wrap { max-width: 1320px; margin: 0 auto; padding: 20px; }
 
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border-strong);
-      background: #FFFFFF; color: var(--text); font-weight: 600; font-size: 13px; cursor: pointer;
-    }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 13px; border-radius: 8px; border: 1px solid var(--border-strong); background: #FFFFFF; color: var(--text); font-weight: 600; font-size: 12.5px; cursor: pointer; }
     .btn:hover { background: #F0F0EC; }
     .btn-primary { background: #111111; color: #FFFFFF; border-color: #111111; }
-    .btn-primary:hover { background: #2B2B29; }
     .btn-danger { color: var(--err-text); border-color: var(--err-border); background: var(--err-bg); }
     .btn-sm { padding: 5px 10px; font-size: 12px; }
 
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 18px; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
-    .tab-btn {
-      padding: 8px 14px; border-radius: 8px; border: 1px solid transparent;
-      background: transparent; color: var(--muted); font-weight: 600; font-size: 13px; cursor: pointer;
-    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .tab-btn { padding: 8px 13px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--muted); font-weight: 600; font-size: 13px; cursor: pointer; }
     .tab-btn.active { background: #111111; color: #FFFFFF; }
 
-    .metrics { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 18px; }
+    .metrics { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 16px; }
     .metric { background: #FFFFFF; border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
     .metric .k { font-size: 12px; color: var(--muted); }
-    .metric .v { font-size: 22px; font-weight: 700; margin-top: 4px; }
+    .metric .v { font-size: 21px; font-weight: 700; margin-top: 3px; }
 
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .editor-split { display: grid; grid-template-columns: 420px 1fr; gap: 16px; align-items: start; }
+    .preview-frame { width: 100%; height: 740px; border: 1px solid var(--border-strong); border-radius: 12px; background: #FFFFFF; }
+
     .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
-    .field label { font-size: 12.5px; font-weight: 600; color: var(--text); }
-    .input, .select, .textarea {
-      width: 100%; padding: 8px 10px; border-radius: 8px;
-      border: 1px solid var(--border-strong); background: #FFFFFF; font-size: 13.5px;
-    }
-    .textarea { min-height: 68px; resize: vertical; }
+    .field label { font-size: 12px; font-weight: 600; }
+    .input, .select, .textarea { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-strong); background: #FFFFFF; font-size: 13px; }
+    .textarea { min-height: 64px; resize: vertical; }
 
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
-    th { font-size: 12px; color: var(--muted); font-weight: 600; background: #FAF9F7; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-size: 12px; color: var(--muted); background: #FAF9F7; }
     .table-wrap { overflow-x: auto; }
 
-    .badge {
-      display: inline-block; padding: 2px 8px; border-radius: 999px;
-      font-size: 11px; font-weight: 600; border: 1px solid var(--border); background: var(--bg); color: var(--muted);
-    }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; border: 1px solid var(--border); background: var(--bg); color: var(--muted); }
     .badge-ok { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
     .badge-warn { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
     .badge-err { background: var(--err-bg); color: var(--err-text); border-color: var(--err-border); }
 
-    .login-screen {
-      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
-    }
-    .login-card { width: 100%; max-width: 380px; background: #FFFFFF; border: 1px solid var(--border); border-radius: 16px; padding: 28px; }
-    .toast {
-      position: fixed; bottom: 20px; right: 20px; z-index: 90;
-      background: #111111; color: #FFFFFF; padding: 10px 16px; border-radius: 10px; font-size: 13px;
-    }
+    .media-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .media-card { border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; gap: 12px; align-items: center; }
+    .media-thumb { width: 92px; height: 70px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); flex-shrink: 0; }
 
-    @media (max-width: 900px) {
-      .metrics { grid-template-columns: repeat(2, 1fr); }
-      .grid-2, .grid-3 { grid-template-columns: 1fr; }
-    }
+    .login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .login-card { width: 100%; max-width: 360px; background: #FFFFFF; border: 1px solid var(--border); border-radius: 16px; padding: 28px; }
+    .toast { position: fixed; bottom: 20px; right: 20px; z-index: 90; background: #111111; color: #FFFFFF; padding: 10px 16px; border-radius: 10px; font-size: 13px; }
+    @media (max-width: 980px) { .editor-split, .media-grid, .grid-2, .grid-3 { grid-template-columns: 1fr; } .metrics { grid-template-columns: repeat(2, 1fr); } }
   </style>
 </head>
 <body>
-  <!-- Login Gate -->
   <div id="loginScreen" class="login-screen">
     <form id="loginForm" class="login-card">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;">
         <img src="assets/logo.png" alt="Lumio" style="width:32px;height:32px;border-radius:8px;border:1px solid var(--border);" />
-        <div>
-          <div style="font-weight:700;font-size:17px;">Lumio Admin Portal</div>
-          <div style="font-size:12px;color:var(--muted);">Orders, Pricing &amp; Content</div>
-        </div>
+        <div><div style="font-weight:700;font-size:17px;">Lumio Admin</div><div style="font-size:12px;color:var(--muted);">Restricted Management Portal</div></div>
       </div>
       <div class="field">
-        <label for="loginPass">Admin Passcode</label>
-        <input id="loginPass" type="password" class="input" placeholder="Default: lumio2026" required />
+        <label for="loginPass">Passcode</label>
+        <input id="loginPass" type="password" class="input" placeholder="Enter admin passcode" autocomplete="current-password" required />
       </div>
-      <button type="submit" class="btn btn-primary" style="width:100%;margin-top:6px;">Unlock Dashboard</button>
+      <button type="submit" class="btn btn-primary" style="width:100%;margin-top:6px;">Sign In</button>
       <div id="loginErr" class="hidden" style="color:var(--err-text);font-size:12.5px;margin-top:8px;">Incorrect passcode.</div>
-      <div style="margin-top:16px;text-align:center;font-size:12.5px;color:var(--muted);">
-        <a href="index.html" style="text-decoration:underline;">← Back to Storefront</a>
-      </div>
     </form>
   </div>
 
-  <!-- Admin App -->
   <div id="adminApp" class="hidden">
     <header class="topbar">
       <div class="brand">
         <img src="assets/logo.png" alt="Lumio" />
         <span>Lumio Admin</span>
-        <span id="previewBadge" class="badge badge-warn hidden">Unsaved Preview Active</span>
+        <span id="dirtyBadge" class="badge badge-warn hidden">Unsaved Preview</span>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <a href="index.html" class="btn btn-sm" target="_blank">View Storefront</a>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <a href="index.html" class="btn btn-sm" target="_blank">Open Site</a>
         <button id="savePreviewBtn" type="button" class="btn btn-sm">Save Preview</button>
         <button id="publishLiveBtn" type="button" class="btn btn-primary btn-sm">Publish Live</button>
         <button id="logoutBtn" type="button" class="btn btn-sm">Lock</button>
@@ -145,18 +106,19 @@
       <div class="tabs">
         <button type="button" class="tab-btn active" data-tab="orders">Orders &amp; Deliveries</button>
         <button type="button" class="tab-btn" data-tab="pricing">Pricing &amp; Payment</button>
-        <button type="button" class="tab-btn" data-tab="content">Website Content (CMS)</button>
-        <button type="button" class="tab-btn" data-tab="settings">Settings &amp; Sync</button>
+        <button type="button" class="tab-btn" data-tab="editor">Interactive Web Editor</button>
+        <button type="button" class="tab-btn" data-tab="media">Images &amp; Media</button>
+        <button type="button" class="tab-btn" data-tab="settings">Google Sheets &amp; Publish</button>
       </div>
 
-      <!-- TAB 1: ORDERS & DELIVERIES -->
+      <!-- TAB 1: ORDERS -->
       <section id="tabOrders">
         <div class="metrics" id="orderMetrics"></div>
         <div class="card">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
-            <div style="display:flex;gap:8px;flex-wrap:wrap;flex:1;">
-              <input id="orderSearch" type="text" class="input" style="max-width:260px;" placeholder="Search ID, name, phone, TrxID..." />
-              <select id="orderFilterStatus" class="select" style="max-width:160px;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input id="orderSearch" class="input" style="width:240px;" placeholder="Search ID, name, phone, TrxID..." />
+              <select id="orderFilter" class="select" style="width:150px;">
                 <option value="">All Statuses</option>
                 <option value="pending">Pending</option>
                 <option value="confirmed">Confirmed</option>
@@ -167,24 +129,14 @@
               </select>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button id="addManualOrderBtn" type="button" class="btn btn-primary btn-sm">+ Manual Order</button>
+              <button id="syncSheetBtn" type="button" class="btn btn-sm">Sync Google Sheet</button>
+              <button id="addManualBtn" type="button" class="btn btn-primary btn-sm">+ Manual Order</button>
               <button id="exportCsvBtn" type="button" class="btn btn-sm">Export CSV</button>
-              <button id="clearDemoBtn" type="button" class="btn btn-sm">Clear Demo</button>
             </div>
           </div>
-
           <div class="table-wrap">
             <table>
-              <thead>
-                <tr>
-                  <th>Order</th>
-                  <th>Customer</th>
-                  <th>Items &amp; Total</th>
-                  <th>Payment</th>
-                  <th>Delivery &amp; Courier</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
+              <thead><tr><th>Order</th><th>Customer</th><th>Package &amp; Amounts</th><th>Payment</th><th>Delivery (Steadfast / Pathao)</th><th>Actions</th></tr></thead>
               <tbody id="ordersTbody"></tbody>
             </table>
           </div>
@@ -194,99 +146,114 @@
       <!-- TAB 2: PRICING & PAYMENT -->
       <section id="tabPricing" class="hidden">
         <div class="card">
-          <h3 style="margin:0 0 14px;">Product Pricing (BDT ৳)</h3>
+          <h3 style="margin:0 0 12px;">Product Pricing (৳)</h3>
           <div id="productsEditor"></div>
+          <div class="field" style="max-width:240px;margin-top:8px;">
+            <label>Advance Payment Amount (৳)</label>
+            <input id="edAdvance" type="number" class="input" />
+          </div>
         </div>
-
         <div class="card">
-          <h3 style="margin:0 0 14px;">Delivery Charges (Bangladesh)</h3>
+          <h3 style="margin:0 0 12px;">Delivery Charges (৳)</h3>
           <div id="zonesEditor" class="grid-3"></div>
         </div>
-
         <div class="card">
-          <h3 style="margin:0 0 14px;">Payment Details (Shown on Checkout)</h3>
+          <h3 style="margin:0 0 12px;">Payment Details</h3>
           <div class="grid-2">
             <div class="field"><label>Account Name</label><input id="edPayName" class="input" /></div>
             <div class="field"><label>Account No</label><input id="edPayNo" class="input" /></div>
             <div class="field"><label>Bank &amp; Branch</label><input id="edPayBranch" class="input" /></div>
             <div class="field"><label>bKash Number</label><input id="edPayBkash" class="input" /></div>
             <div class="field"><label>Reference</label><input id="edPayRef" class="input" /></div>
-            <div class="field"><label>Payment Note</label><textarea id="edPayNote" class="textarea"></textarea></div>
+            <div class="field"><label>Checkout Note</label><textarea id="edPayNote" class="textarea"></textarea></div>
           </div>
         </div>
       </section>
 
-      <!-- TAB 3: WEBSITE CONTENT CMS -->
-      <section id="tabContent" class="hidden">
-        <div class="card">
-          <h3 style="margin:0 0 14px;">Hero &amp; Announcement</h3>
-          <div class="field"><label>Announcement Bar</label><input id="edAnnouncement" class="input" /></div>
-          <div class="grid-2">
-            <div class="field"><label>Brand Name</label><input id="edBrand" class="input" /></div>
-            <div class="field"><label>Eyebrow Label</label><input id="edEyebrow" class="input" /></div>
+      <!-- TAB 3: INTERACTIVE VISUAL EDITOR -->
+      <section id="tabEditor" class="hidden">
+        <div class="editor-split">
+          <div style="max-height:740px;overflow-y:auto;padding-right:4px;">
+            <div class="card">
+              <h3 style="margin:0 0 10px;">Live Content Controls</h3>
+              <div class="field"><label>Announcement Bar</label><input id="edAnnouncement" class="input live-inp" /></div>
+              <div class="field"><label>Brand Name</label><input id="edBrand" class="input live-inp" /></div>
+              <div class="field"><label>Hero Eyebrow</label><input id="edEyebrow" class="input live-inp" /></div>
+              <div class="field"><label>Hero Title</label><input id="edHeroTitle" class="input live-inp" /></div>
+              <div class="field"><label>Hero Subtitle</label><textarea id="edHeroSub" class="textarea live-inp"></textarea></div>
+              <div class="field"><label>Hero Highlights (one per line)</label><textarea id="edHighlights" class="textarea live-inp" style="min-height:90px;"></textarea></div>
+              <div class="field"><label>Footer Note</label><input id="edFooter" class="input live-inp" /></div>
+            </div>
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h3 style="margin:0;">Specs</h3><button id="addSpecBtn" type="button" class="btn btn-sm">+ Add</button></div>
+              <div id="specsEditor"></div>
+            </div>
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h3 style="margin:0;">FAQs</h3><button id="addFaqBtn" type="button" class="btn btn-sm">+ Add</button></div>
+              <div id="faqEditor"></div>
+            </div>
           </div>
-          <div class="field"><label>Hero Title</label><input id="edHeroTitle" class="input" /></div>
-          <div class="field"><label>Hero Subtitle</label><textarea id="edHeroSub" class="textarea"></textarea></div>
-          <div class="field"><label>Hero Highlights (one per line)</label><textarea id="edHighlights" class="textarea" style="min-height:96px;"></textarea></div>
-          <div class="field"><label>Footer Note</label><input id="edFooter" class="input" /></div>
-        </div>
-
-        <div class="card">
-          <h3 style="margin:0 0 14px;">Offline Edition Downloads (v2.off Only)</h3>
-          <div class="grid-2">
-            <div class="field"><label>Version Label</label><input id="edDlVer" class="input" /></div>
-            <div class="field"><label>Edition Label</label><input id="edDlEd" class="input" /></div>
+          <div class="card" style="padding:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong style="font-size:12.5px;">Live Storefront Preview (Updates as you type)</strong>
+              <button id="reloadPreviewBtn" type="button" class="btn btn-sm">Reload</button>
+            </div>
+            <iframe id="livePreviewFrame" class="preview-frame" src="index.html"></iframe>
           </div>
-          <div class="field"><label>Release Note</label><textarea id="edDlNote" class="textarea"></textarea></div>
-          <div class="field"><label>Windows Setup URL</label><input id="edDlSetup" class="input" /></div>
-          <div class="field"><label>Windows Portable URL</label><input id="edDlPort" class="input" /></div>
-          <div class="field"><label>Android APK URL</label><input id="edDlApk" class="input" /></div>
-        </div>
-
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-            <h3 style="margin:0;">Specifications</h3>
-            <button id="addSpecBtn" type="button" class="btn btn-sm">+ Add Spec</button>
-          </div>
-          <div id="specsEditor"></div>
-        </div>
-
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-            <h3 style="margin:0;">FAQs</h3>
-            <button id="addFaqBtn" type="button" class="btn btn-sm">+ Add FAQ</button>
-          </div>
-          <div id="faqEditor"></div>
         </div>
       </section>
 
-      <!-- TAB 4: SETTINGS & SYNC -->
+      <!-- TAB 4: IMAGES & MEDIA -->
+      <section id="tabMedia" class="hidden">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+            <div>
+              <h3 style="margin:0;">Images &amp; Media Manager</h3>
+              <div style="font-size:12.5px;color:var(--muted);">Upload replacement PNG/JPG files (auto-compressed) or paste an image URL. Uploaded files push live into <code>assets/</code> when you click <strong>Publish Live</strong>.</div>
+            </div>
+            <span id="pendingMediaBadge" class="badge hidden">0 images queued</span>
+          </div>
+          <div id="mediaGrid" class="media-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: GOOGLE SHEETS, PUBLISH & SECURITY -->
       <section id="tabSettings" class="hidden">
         <div class="card">
-          <h3 style="margin:0 0 8px;">Publish Config to Live Website (GitHub Pages)</h3>
-          <p style="margin:0 0 14px;color:var(--muted);font-size:13px;">Your GitHub token is stored only in this browser and is never uploaded anywhere except GitHub's API when you click <strong>Publish Live</strong>.</p>
-          <div class="grid-3">
-            <div class="field"><label>GitHub Repo</label><input id="setGhRepo" class="input" placeholder="tsid001/lumio-releases" /></div>
-            <div class="field"><label>Branch</label><input id="setGhBranch" class="input" placeholder="main" /></div>
-            <div class="field"><label>GitHub PAT (contents:write)</label><input id="setGhToken" type="password" class="input" placeholder="ghp_..." /></div>
-          </div>
-          <div class="field"><label>Optional Order Webhook URL (POST JSON on new orders)</label><input id="setWebhook" class="input" placeholder="https://script.google.com/macros/s/.../exec" /></div>
+          <h3 style="margin:0 0 8px;">Google Sheets Orders Backend</h3>
+          <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">Link a Google Sheet to save every order automatically and sync delivery updates from anywhere.</p>
+          <div class="field"><label>Google Apps Script Web App URL</label><input id="edSheetUrl" class="input" placeholder="https://script.google.com/macros/s/.../exec" /></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button id="saveAdminSetBtn" type="button" class="btn btn-primary btn-sm">Save Settings</button>
-            <button id="downloadCfgBtn" type="button" class="btn btn-sm">Download site_config.json</button>
-            <button id="resetOverrideBtn" type="button" class="btn btn-danger btn-sm">Discard Local Preview</button>
+            <button id="copyGsBtn" type="button" class="btn btn-sm">Copy Apps Script (google_sheets_orders.gs)</button>
+            <button id="testSheetBtn" type="button" class="btn btn-sm">Test Connection</button>
           </div>
         </div>
 
         <div class="card">
-          <h3 style="margin:0 0 12px;">Admin Passcode &amp; Orders Backup</h3>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:14px;">
-            <div class="field" style="margin:0;flex:1;max-width:260px;"><label>New Passcode</label><input id="newPassInput" type="password" class="input" placeholder="Min 4 characters" /></div>
-            <button id="changePassBtn" type="button" class="btn btn-sm">Update Passcode</button>
+          <h3 style="margin:0 0 8px;">Live Website Publish (GitHub Pages)</h3>
+          <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">Token stays only in this browser and is used only when you click <strong>Publish Live</strong>.</p>
+          <div class="grid-3">
+            <div class="field"><label>GitHub Repo</label><input id="setGhRepo" class="input" /></div>
+            <div class="field"><label>Branch</label><input id="setGhBranch" class="input" /></div>
+            <div class="field"><label>GitHub Token (contents:write)</label><input id="setGhToken" type="password" class="input" placeholder="ghp_..." /></div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button id="exportOrdersJsonBtn" type="button" class="btn btn-sm">Backup Orders JSON</button>
-            <label class="btn btn-sm" style="margin:0;">Import Orders JSON <input id="importOrdersFile" type="file" accept=".json" class="hidden" /></label>
+            <button id="saveSetBtn" type="button" class="btn btn-primary btn-sm">Save Settings</button>
+            <button id="dlCfgBtn" type="button" class="btn btn-sm">Download site_config.json</button>
+            <button id="discardPreviewBtn" type="button" class="btn btn-danger btn-sm">Discard Preview</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 10px;">Security &amp; Backups</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:12px;">
+            <div class="field" style="margin:0;width:240px;"><label>New Admin Passcode</label><input id="newPassInp" type="password" class="input" placeholder="Min 6 characters" /></div>
+            <button id="chgPassBtn" type="button" class="btn btn-sm">Update Passcode Hash</button>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">Active Salted Hash (for Google Apps Script <code>ADMIN_PASS_HASH</code>): <code id="hashDisplay" style="word-break:break-all;"></code></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="expOrdersBtn" type="button" class="btn btn-sm">Export Orders JSON</button>
+            <label class="btn btn-sm" style="margin:0;">Import Orders JSON<input id="impOrdersInp" type="file" accept=".json" class="hidden" /></label>
           </div>
         </div>
       </section>
@@ -295,22 +262,19 @@
 
   <!-- Manual Order Modal -->
   <div id="manualModal" class="hidden" style="position:fixed;inset:0;z-index:70;background:rgba(17,17,17,0.45);display:flex;align-items:center;justify-content:center;padding:20px;">
-    <form id="manualOrderForm" class="card" style="width:100%;max-width:460px;margin:0;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <h3 style="margin:0;">Add Manual Order</h3>
-        <button type="button" class="btn btn-sm" id="closeManualBtn">&times;</button>
-      </div>
+    <form id="manualForm" class="card" style="width:100%;max-width:460px;margin:0;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><h3 style="margin:0;">Add Manual Order</h3><button type="button" class="btn btn-sm" id="closeManualBtn">&times;</button></div>
       <div class="grid-2">
-        <div class="field"><label>Customer Name *</label><input id="mName" class="input" required /></div>
-        <div class="field"><label>Phone *</label><input id="mPhone" class="input" placeholder="01XXXXXXXXX" required /></div>
+        <div class="field"><label>Customer *</label><input id="mName" class="input" required /></div>
+        <div class="field"><label>Phone *</label><input id="mPhone" class="input" required /></div>
         <div class="field"><label>Package</label><select id="mProd" class="select"></select></div>
         <div class="field"><label>Qty</label><input id="mQty" type="number" min="1" value="1" class="input" /></div>
-        <div class="field"><label>Zone</label><select id="mZone" class="select"></select></div>
-        <div class="field"><label>Payment</label><select id="mPay" class="select"><option value="bkash">bKash</option><option value="bank">AB Bank</option><option value="cod">COD</option></select></div>
+        <div class="field"><label>Area</label><select id="mZone" class="select"></select></div>
+        <div class="field"><label>Courier</label><select id="mCourier" class="select"><option>Steadfast</option><option>Pathao</option></select></div>
       </div>
       <div class="field"><label>Address *</label><textarea id="mAddr" class="textarea" required></textarea></div>
       <div class="field"><label>TrxID / Note</label><input id="mTrx" class="input" /></div>
-      <button type="submit" class="btn btn-primary" style="width:100%;">Create Order</button>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Save Order</button>
     </form>
   </div>
 
@@ -322,198 +286,126 @@
       const store = window.LumioStore;
       const $ = (id) => document.getElementById(id);
       let cfg = await store.loadConfig();
+      let pendingMedia = store.getPendingMedia();
 
       function toast(msg) {
-        const t = $("toast");
-        t.textContent = msg;
-        t.classList.remove("hidden");
+        const t = $("toast"); t.textContent = msg; t.classList.remove("hidden");
         setTimeout(() => t.classList.add("hidden"), 2600);
       }
-
-      // Login
-      function unlock() {
-        $("loginScreen").classList.add("hidden");
-        $("adminApp").classList.remove("hidden");
-        $("previewBadge").classList.toggle("hidden", !store.hasCmsOverride());
-        renderAll();
+      function pushLivePreview() {
+        const f = $("livePreviewFrame");
+        if (f && f.contentWindow) f.contentWindow.postMessage({ type: "lumio-preview-config", config: cfg }, "*");
       }
-      $("loginForm").onsubmit = (e) => {
+      function markDirty() {
+        $("dirtyBadge").classList.remove("hidden");
+        pushLivePreview();
+      }
+
+      $("loginForm").onsubmit = async (e) => {
         e.preventDefault();
-        if ($("loginPass").value === store.getAdminPass()) {
+        const ok = await store.verifyPasscode($("loginPass").value);
+        if (ok) {
           $("loginErr").classList.add("hidden");
-          unlock();
+          $("loginScreen").classList.add("hidden");
+          $("adminApp").classList.remove("hidden");
+          $("dirtyBadge").classList.toggle("hidden", !store.hasCmsOverride());
+          renderAll();
         } else {
           $("loginErr").classList.remove("hidden");
         }
       };
-      $("logoutBtn").onclick = () => {
-        $("adminApp").classList.add("hidden");
-        $("loginScreen").classList.remove("hidden");
-        $("loginPass").value = "";
-      };
+      $("logoutBtn").onclick = () => { $("adminApp").classList.add("hidden"); $("loginScreen").classList.remove("hidden"); $("loginPass").value = ""; };
 
-      // Tabs
       document.querySelectorAll(".tab-btn").forEach(btn => {
         btn.onclick = () => {
           document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
           btn.classList.add("active");
           const t = btn.dataset.tab;
-          $("tabOrders").classList.toggle("hidden", t !== "orders");
-          $("tabPricing").classList.toggle("hidden", t !== "pricing");
-          $("tabContent").classList.toggle("hidden", t !== "content");
-          $("tabSettings").classList.toggle("hidden", t !== "settings");
+          ["orders", "pricing", "editor", "media", "settings"].forEach(k => $("tab" + k[0].toUpperCase() + k.slice(1)).classList.toggle("hidden", t !== k));
+          if (t === "editor") setTimeout(pushLivePreview, 250);
         };
       });
 
-      function renderMetrics(orders) {
-        const active = orders.filter(o => o.orderStatus !== "cancelled");
-        const pending = orders.filter(o => o.orderStatus === "pending").length;
-        const transit = orders.filter(o => o.orderStatus === "shipped").length;
-        const delivered = orders.filter(o => o.orderStatus === "delivered").length;
-        const rev = active.reduce((s, o) => s + (Number(o.total) || 0), 0);
-        $("orderMetrics").innerHTML = `
-          <div class="metric"><div class="k">Total Orders</div><div class="v">${orders.length}</div></div>
-          <div class="metric"><div class="k">Pending</div><div class="v">${pending}</div></div>
-          <div class="metric"><div class="k">Shipped</div><div class="v">${transit}</div></div>
-          <div class="metric"><div class="k">Delivered</div><div class="v">${delivered}</div></div>
-          <div class="metric"><div class="k">Order Value</div><div class="v">${store.formatBDT(rev)}</div></div>
-        `;
-      }
-
       function renderOrders() {
         const q = ($("orderSearch").value || "").trim().toLowerCase();
-        const stFilter = $("orderFilterStatus").value;
+        const st = $("orderFilter").value;
         const all = store.getOrders();
-        renderMetrics(all);
-        const list = all.filter(o => {
-          if (stFilter && o.orderStatus !== stFilter) return false;
-          if (!q) return true;
-          return [o.id, o.customerName, o.phone, o.trxId, o.trackingId, o.district].join(" ").toLowerCase().includes(q);
-        });
+        const active = all.filter(o => o.orderStatus !== "cancelled");
+        $("orderMetrics").innerHTML = `
+          <div class="metric"><div class="k">Total Orders</div><div class="v">${all.length}</div></div>
+          <div class="metric"><div class="k">Pending</div><div class="v">${all.filter(o => o.orderStatus === "pending").length}</div></div>
+          <div class="metric"><div class="k">Shipped</div><div class="v">${all.filter(o => o.orderStatus === "shipped").length}</div></div>
+          <div class="metric"><div class="k">Delivered</div><div class="v">${all.filter(o => o.orderStatus === "delivered").length}</div></div>
+          <div class="metric"><div class="k">Order Value</div><div class="v">${store.formatBDT(active.reduce((s, o) => s + (Number(o.total) || 0), 0))}</div></div>`;
+        const list = all.filter(o => (!st || o.orderStatus === st) && (!q || [o.id, o.customerName, o.phone, o.trxId, o.trackingId, o.district].join(" ").toLowerCase().includes(q)));
         const tb = $("ordersTbody");
-        if (!list.length) {
-          tb.innerHTML = `<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:24px;">No orders match.</td></tr>`;
-          return;
-        }
+        if (!list.length) { tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">No orders yet. Click Sync Google Sheet to load live orders.</td></tr>'; return; }
         tb.innerHTML = "";
         list.forEach(o => {
           const tr = document.createElement("tr");
-          const payBadge = o.paymentStatus === "paid" ? "badge-ok" : (o.paymentStatus === "cod_due" ? "badge-warn" : "badge-err");
+          const pClass = o.paymentStatus === "full_paid" ? "badge-ok" : (o.paymentStatus === "advance_paid" ? "badge-warn" : "badge-err");
           tr.innerHTML = `
+            <td><strong style="font-family:monospace;">${o.id}</strong><div style="font-size:11.5px;color:var(--muted);">${new Date(o.createdAt).toLocaleString()}</div></td>
+            <td><strong>${o.customerName}</strong><div style="font-size:12px;">${o.phone}</div><div style="font-size:12px;color:var(--muted);max-width:200px;">${o.district} · ${o.address}</div></td>
+            <td><div>${o.productName} × ${o.qty}</div><strong>${store.formatBDT(o.total)}</strong><div style="font-size:11px;color:var(--muted);">Adv: ${store.formatBDT(o.advanceAmount || 0)} · Due: ${store.formatBDT(o.dueOnDelivery || 0)}</div></td>
+            <td><span class="badge ${pClass}">${(o.paymentMethod || "").toUpperCase()}</span><div style="font-size:11.5px;font-family:monospace;">${o.trxId || "—"}</div><select class="select pay-sel" style="padding:4px;font-size:12px;margin-top:4px;">${store.PAYMENT_STATUSES.map(p => `<option value="${p}" ${o.paymentStatus === p ? "selected" : ""}>${p}</option>`).join("")}</select></td>
             <td>
-              <strong style="font-family:monospace;">${o.id}</strong> ${o.isDemo ? '<span class="badge">Demo</span>' : ""}
-              <div style="font-size:11.5px;color:var(--muted);">${new Date(o.createdAt).toLocaleString()}</div>
+              <select class="select st-sel" style="padding:4px;font-size:12px;margin-bottom:4px;">${store.ORDER_STATUSES.map(s => `<option value="${s}" ${o.orderStatus === s ? "selected" : ""}>${s}</option>`).join("")}</select>
+              <select class="select cur-sel" style="padding:4px;font-size:12px;margin-bottom:4px;">${store.COURIERS.map(c => `<option value="${c}" ${o.courier === c ? "selected" : ""}>${c}</option>`).join("")}</select>
+              <input class="input trk-inp" style="padding:4px;font-size:12px;" placeholder="Tracking ID" value="${o.trackingId || ""}" />
             </td>
-            <td>
-              <strong>${o.customerName}</strong>
-              <div style="font-size:12px;">${o.phone}</div>
-              <div style="font-size:12px;color:var(--muted);max-width:210px;">${o.district} · ${o.address}</div>
-            </td>
-            <td>
-              <div>${o.productName} × ${o.qty}</div>
-              <strong>${store.formatBDT(o.total)}</strong>
-              <div style="font-size:11.5px;color:var(--muted);">+ ${store.formatBDT(o.deliveryFee)} delivery</div>
-            </td>
-            <td>
-              <span class="badge ${payBadge}" style="margin-bottom:4px;">${o.paymentMethod.toUpperCase()}</span>
-              <div style="font-size:11.5px;font-family:monospace;">${o.trxId || "No TrxID"}</div>
-              <select class="select pay-sel" style="margin-top:4px;padding:4px 6px;font-size:12px;">
-                ${store.PAYMENT_STATUSES.map(ps => `<option value="${ps}" ${o.paymentStatus === ps ? "selected" : ""}>${ps}</option>`).join("")}
-              </select>
-            </td>
-            <td>
-              <select class="select st-sel" style="padding:4px 6px;font-size:12px;margin-bottom:4px;">
-                ${store.ORDER_STATUSES.map(s => `<option value="${s}" ${o.orderStatus === s ? "selected" : ""}>${s}</option>`).join("")}
-              </select>
-              <select class="select cur-sel" style="padding:4px 6px;font-size:12px;margin-bottom:4px;">
-                ${store.COURIERS.map(c => `<option value="${c}" ${o.courier === c ? "selected" : ""}>${c}</option>`).join("")}
-              </select>
-              <input class="input trk-inp" style="padding:4px 6px;font-size:12px;" placeholder="Tracking ID" value="${o.trackingId || ""}" />
-            </td>
-            <td style="white-space:nowrap;">
-              <button type="button" class="btn btn-sm slip-btn" style="margin-bottom:4px;">Slip</button><br/>
-              <button type="button" class="btn btn-danger btn-sm del-btn">Delete</button>
-            </td>
-          `;
-          tr.querySelector(".pay-sel").onchange = (e) => { store.updateOrder(o.id, { paymentStatus: e.target.value }); renderOrders(); toast("Payment status updated"); };
-          tr.querySelector(".st-sel").onchange = (e) => { store.updateOrder(o.id, { orderStatus: e.target.value }); renderOrders(); toast("Order status updated"); };
-          tr.querySelector(".cur-sel").onchange = (e) => { store.updateOrder(o.id, { courier: e.target.value }); toast("Courier saved"); };
-          tr.querySelector(".trk-inp").onchange = (e) => { store.updateOrder(o.id, { trackingId: e.target.value.trim() }); toast("Tracking ID saved"); };
-          tr.querySelector(".del-btn").onclick = () => { if (confirm(`Delete order ${o.id}?`)) { store.deleteOrder(o.id); renderOrders(); } };
-          tr.querySelector(".slip-btn").onclick = () => printSlip(o);
+            <td style="white-space:nowrap;"><button type="button" class="btn btn-sm slip-btn" style="margin-bottom:4px;">Slip</button><br/><button type="button" class="btn btn-danger btn-sm del-btn">Delete</button></td>`;
+          const applyPatch = async (patch) => {
+            store.updateOrderLocal(o.id, patch);
+            await store.updateSheetOrder(cfg, store.getStoredPassHash(), o.id, patch);
+            renderOrders(); toast("Order updated");
+          };
+          tr.querySelector(".pay-sel").onchange = e => applyPatch({ paymentStatus: e.target.value });
+          tr.querySelector(".st-sel").onchange = e => applyPatch({ orderStatus: e.target.value });
+          tr.querySelector(".cur-sel").onchange = e => applyPatch({ courier: e.target.value });
+          tr.querySelector(".trk-inp").onchange = e => applyPatch({ trackingId: e.target.value.trim() });
+          tr.querySelector(".del-btn").onclick = async () => { if (confirm(`Delete ${o.id}?`)) { store.deleteOrderLocal(o.id); await store.deleteSheetOrder(cfg, store.getStoredPassHash(), o.id); renderOrders(); } };
+          tr.querySelector(".slip-btn").onclick = () => {
+            const w = window.open("", "_blank", "width=420,height=560"); if (!w) return;
+            w.document.write(`<html><head><title>${o.id}</title><style>body{font-family:Arial,sans-serif;padding:22px;font-size:13px;}hr{border:none;border-top:1px solid #ccc;margin:10px 0;}</style></head><body><h2>LUMIO — Shipping Slip</h2><div><strong>${o.id}</strong></div><hr/><div><strong>To:</strong> ${o.customerName}<br/>${o.phone}<br/>${o.address}, ${o.district}</div><hr/><div>${o.productName} × ${o.qty}<br/>Total: ${store.formatBDT(o.total)} · Due on Delivery: <strong>${store.formatBDT(o.dueOnDelivery || 0)}</strong><br/>Courier: <strong>${o.courier}</strong> ${o.trackingId ? "· " + o.trackingId : ""}</div><script>window.print();<\/script></body></html>`);
+            w.document.close();
+          };
           tb.appendChild(tr);
         });
       }
 
-      function printSlip(o) {
-        const w = window.open("", "_blank", "width=420,height=600");
-        if (!w) return;
-        w.document.write(`
-          <html><head><title>Shipping Slip ${o.id}</title>
-          <style>body{font-family:Arial,sans-serif;padding:24px;font-size:13px;}h2{margin:0 0 8px;}hr{border:none;border-top:1px solid #ccc;margin:12px 0;}</style>
-          </head><body>
-          <h2>LUMIO — Shipping Slip</h2>
-          <div><strong>Order ID:</strong> ${o.id}</div>
-          <div><strong>Date:</strong> ${new Date(o.createdAt).toLocaleString()}</div>
-          <hr/>
-          <div><strong>To:</strong> ${o.customerName}</div>
-          <div><strong>Phone:</strong> ${o.phone}</div>
-          <div><strong>Address:</strong> ${o.address}, ${o.district}</div>
-          ${o.note ? `<div><strong>Note:</strong> ${o.note}</div>` : ""}
-          <hr/>
-          <div><strong>Item:</strong> ${o.productName} × ${o.qty}</div>
-          <div><strong>Total:</strong> ${store.formatBDT(o.total)} (${o.paymentStatus.toUpperCase()})</div>
-          <div><strong>Courier:</strong> ${o.courier || "—"} ${o.trackingId ? "· " + o.trackingId : ""}</div>
-          <script>window.print();<\/script></body></html>
-        `);
-        w.document.close();
-      }
+      $("orderSearch").oninput = renderOrders;
+      $("orderFilter").onchange = renderOrders;
+      $("syncSheetBtn").onclick = async () => {
+        try { toast("Syncing from Google Sheet..."); await store.fetchSheetOrders(cfg, store.getStoredPassHash()); renderOrders(); toast("Orders synced"); }
+        catch (e) { toast(e.message); }
+      };
 
-      function renderPricingAndContent() {
+      function renderEditors() {
         // Products
-        const pHost = $("productsEditor");
-        pHost.innerHTML = "";
+        const ph = $("productsEditor"); ph.innerHTML = "";
         (cfg.products || []).forEach((p, idx) => {
-          const box = document.createElement("div");
-          box.style.cssText = "border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:12px;";
-          box.innerHTML = `
-            <div class="grid-3">
-              <div class="field"><label>Name</label><input class="input p-name" value="${p.name}" /></div>
-              <div class="field"><label>Price (৳)</label><input type="number" class="input p-price" value="${p.price}" /></div>
-              <div class="field"><label>Compare Price (৳)</label><input type="number" class="input p-cmp" value="${p.comparePrice || 0}" /></div>
-            </div>
-            <div class="grid-2">
-              <div class="field"><label>Subtitle</label><input class="input p-sub" value="${p.subtitle || ""}" /></div>
-              <div class="field"><label>Badge / Stock</label><div style="display:flex;gap:8px;align-items:center;"><input class="input p-badge" value="${p.badge || ""}" /><label style="font-weight:500;white-space:nowrap;"><input type="checkbox" class="p-stock" ${p.inStock !== false ? "checked" : ""} /> In Stock</label></div></div>
-            </div>
-          `;
-          box.querySelector(".p-name").oninput = e => cfg.products[idx].name = e.target.value;
-          box.querySelector(".p-price").oninput = e => cfg.products[idx].price = Number(e.target.value) || 0;
-          box.querySelector(".p-cmp").oninput = e => cfg.products[idx].comparePrice = Number(e.target.value) || 0;
-          box.querySelector(".p-sub").oninput = e => cfg.products[idx].subtitle = e.target.value;
-          box.querySelector(".p-badge").oninput = e => cfg.products[idx].badge = e.target.value;
-          box.querySelector(".p-stock").onchange = e => cfg.products[idx].inStock = e.target.checked;
-          pHost.appendChild(box);
+          const b = document.createElement("div"); b.style.cssText = "border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;";
+          b.innerHTML = `<div class="grid-3"><div class="field"><label>Name</label><input class="input p-n" value="${p.name}" /></div><div class="field"><label>Price (৳)</label><input type="number" class="input p-p" value="${p.price}" /></div><div class="field"><label>Compare (৳)</label><input type="number" class="input p-c" value="${p.comparePrice || 0}" /></div></div><div class="field"><label>Subtitle</label><input class="input p-s" value="${p.subtitle || ""}" /></div>`;
+          b.querySelector(".p-n").oninput = e => { cfg.products[idx].name = e.target.value; markDirty(); };
+          b.querySelector(".p-p").oninput = e => { cfg.products[idx].price = Number(e.target.value) || 0; markDirty(); };
+          b.querySelector(".p-c").oninput = e => { cfg.products[idx].comparePrice = Number(e.target.value) || 0; markDirty(); };
+          b.querySelector(".p-s").oninput = e => { cfg.products[idx].subtitle = e.target.value; markDirty(); };
+          ph.appendChild(b);
         });
+        $("edAdvance").value = cfg.advancePayment || 1000;
+        $("edAdvance").oninput = e => { cfg.advancePayment = Number(e.target.value) || 1000; markDirty(); };
 
         // Zones
-        const zHost = $("zonesEditor");
-        zHost.innerHTML = "";
+        const zh = $("zonesEditor"); zh.innerHTML = "";
         (cfg.deliveryZones || []).forEach((z, idx) => {
-          const box = document.createElement("div");
-          box.style.cssText = "border:1px solid var(--border);border-radius:10px;padding:12px;";
-          box.innerHTML = `
-            <div class="field"><label>Zone Label</label><input class="input z-lbl" value="${z.label}" /></div>
-            <div class="field"><label>Fee (৳)</label><input type="number" class="input z-fee" value="${z.fee}" /></div>
-            <div class="field"><label>ETA</label><input class="input z-eta" value="${z.eta || ""}" /></div>
-          `;
-          box.querySelector(".z-lbl").oninput = e => cfg.deliveryZones[idx].label = e.target.value;
-          box.querySelector(".z-fee").oninput = e => cfg.deliveryZones[idx].fee = Number(e.target.value) || 0;
-          box.querySelector(".z-eta").oninput = e => cfg.deliveryZones[idx].eta = e.target.value;
-          zHost.appendChild(box);
+          const b = document.createElement("div"); b.style.cssText = "border:1px solid var(--border);border-radius:10px;padding:12px;";
+          b.innerHTML = `<div class="field"><label>Label</label><input class="input z-l" value="${z.label}" /></div><div class="field"><label>Fee (৳)</label><input type="number" class="input z-f" value="${z.fee}" /></div>`;
+          b.querySelector(".z-l").oninput = e => { cfg.deliveryZones[idx].label = e.target.value; markDirty(); };
+          b.querySelector(".z-f").oninput = e => { cfg.deliveryZones[idx].fee = Number(e.target.value) || 0; markDirty(); };
+          zh.appendChild(b);
         });
 
-        // Payment
         $("edPayName").value = cfg.payment.accountName || "";
         $("edPayNo").value = cfg.payment.accountNo || "";
         $("edPayBranch").value = cfg.payment.branch || "";
@@ -521,7 +413,6 @@
         $("edPayRef").value = cfg.payment.reference || "";
         $("edPayNote").value = cfg.payment.note || "";
 
-        // Content
         $("edAnnouncement").value = cfg.announcement || "";
         $("edBrand").value = cfg.brand || "";
         $("edEyebrow").value = cfg.hero.eyebrow || "";
@@ -529,55 +420,105 @@
         $("edHeroSub").value = cfg.hero.subtitle || "";
         $("edHighlights").value = (cfg.hero.highlights || []).join("\n");
         $("edFooter").value = cfg.footerNote || "";
-
-        $("edDlVer").value = cfg.downloads.version || "v2.off";
-        $("edDlEd").value = cfg.downloads.edition || "Sealed Offline Edition";
-        $("edDlNote").value = cfg.downloads.releaseNote || "";
-        $("edDlSetup").value = cfg.downloads.setupUrl || "";
-        $("edDlPort").value = cfg.downloads.portableUrl || "";
-        $("edDlApk").value = cfg.downloads.apkUrl || "";
-
-        renderSpecsEditor();
-        renderFaqEditor();
+        $("edSheetUrl").value = cfg.ordersSheetUrl || "";
+        $("hashDisplay").textContent = store.getStoredPassHash();
 
         const set = store.getAdminSettings();
-        $("setGhRepo").value = set.ghRepo || "tsid001/lumio-releases";
-        $("setGhBranch").value = set.ghBranch || "main";
-        $("setGhToken").value = set.ghToken || "";
-        $("setWebhook").value = set.webhookUrl || "";
+        $("setGhRepo").value = set.ghRepo;
+        $("setGhBranch").value = set.ghBranch;
+        $("setGhToken").value = set.ghToken;
+
+        renderSpecs(); renderFaqs(); renderMedia();
       }
 
-      function renderSpecsEditor() {
-        const host = $("specsEditor");
-        host.innerHTML = "";
-        (cfg.specs || []).forEach((s, idx) => {
-          const row = document.createElement("div");
-          row.style.cssText = "display:flex;gap:8px;margin-bottom:8px;";
-          row.innerHTML = `<input class="input s-k" style="flex:0.4;" value="${s.k}" /><input class="input s-v" style="flex:0.6;" value="${s.v}" /><button type="button" class="btn btn-danger btn-sm">&times;</button>`;
-          row.querySelector(".s-k").oninput = e => cfg.specs[idx].k = e.target.value;
-          row.querySelector(".s-v").oninput = e => cfg.specs[idx].v = e.target.value;
-          row.querySelector("button").onclick = () => { cfg.specs.splice(idx, 1); renderSpecsEditor(); };
-          host.appendChild(row);
+      document.querySelectorAll(".live-inp").forEach(inp => {
+        inp.addEventListener("input", () => {
+          collectCms(); markDirty();
+        });
+      });
+
+      function renderSpecs() {
+        const h = $("specsEditor"); h.innerHTML = "";
+        (cfg.specs || []).forEach((s, i) => {
+          const r = document.createElement("div"); r.style.cssText = "display:flex;gap:6px;margin-bottom:6px;";
+          r.innerHTML = `<input class="input" style="flex:0.4;" value="${s.k}" /><input class="input" style="flex:0.6;" value="${s.v}" /><button type="button" class="btn btn-danger btn-sm">&times;</button>`;
+          const ins = r.querySelectorAll("input");
+          ins[0].oninput = e => { cfg.specs[i].k = e.target.value; markDirty(); };
+          ins[1].oninput = e => { cfg.specs[i].v = e.target.value; markDirty(); };
+          r.querySelector("button").onclick = () => { cfg.specs.splice(i, 1); renderSpecs(); markDirty(); };
+          h.appendChild(r);
         });
       }
-      $("addSpecBtn").onclick = () => { cfg.specs.push({ k: "New Spec", v: "Value" }); renderSpecsEditor(); };
+      $("addSpecBtn").onclick = () => { cfg.specs.push({ k: "Spec", v: "Value" }); renderSpecs(); markDirty(); };
 
-      function renderFaqEditor() {
-        const host = $("faqEditor");
-        host.innerHTML = "";
-        (cfg.faq || []).forEach((f, idx) => {
-          const box = document.createElement("div");
-          box.style.cssText = "border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px;";
-          box.innerHTML = `<div style="display:flex;gap:8px;margin-bottom:6px;"><input class="input f-q" value="${f.q}" /><button type="button" class="btn btn-danger btn-sm">Remove</button></div><textarea class="textarea f-a">${f.a}</textarea>`;
-          box.querySelector(".f-q").oninput = e => cfg.faq[idx].q = e.target.value;
-          box.querySelector(".f-a").oninput = e => cfg.faq[idx].a = e.target.value;
-          box.querySelector("button").onclick = () => { cfg.faq.splice(idx, 1); renderFaqEditor(); };
-          host.appendChild(box);
+      function renderFaqs() {
+        const h = $("faqEditor"); h.innerHTML = "";
+        (cfg.faq || []).forEach((f, i) => {
+          const b = document.createElement("div"); b.style.cssText = "border:1px solid var(--border);border-radius:10px;padding:8px;margin-bottom:8px;";
+          b.innerHTML = `<div style="display:flex;gap:6px;margin-bottom:6px;"><input class="input" value="${f.q}" /><button type="button" class="btn btn-danger btn-sm">&times;</button></div><textarea class="textarea">${f.a}</textarea>`;
+          b.querySelector("input").oninput = e => { cfg.faq[i].q = e.target.value; markDirty(); };
+          b.querySelector("textarea").oninput = e => { cfg.faq[i].a = e.target.value; markDirty(); };
+          b.querySelector("button").onclick = () => { cfg.faq.splice(i, 1); renderFaqs(); markDirty(); };
+          h.appendChild(b);
         });
       }
-      $("addFaqBtn").onclick = () => { cfg.faq.push({ q: "New question?", a: "Answer here." }); renderFaqEditor(); };
+      $("addFaqBtn").onclick = () => { cfg.faq.push({ q: "Question?", a: "Answer." }); renderFaqs(); markDirty(); };
 
-      function collectCmsFromInputs() {
+      function compressImageFile(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const maxW = 1400;
+              const scale = img.width > maxW ? (maxW / img.width) : 1;
+              const c = document.createElement("canvas");
+              c.width = Math.round(img.width * scale);
+              c.height = Math.round(img.height * scale);
+              c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+              const isPng = file.type === "image/png";
+              const dataUrl = c.toDataURL(isPng ? "image/png" : "image/jpeg", 0.88);
+              resolve({ dataUrl, b64: dataUrl.split(",")[1] });
+            };
+            img.onerror = reject;
+            img.src = reader.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function renderMedia() {
+        const host = $("mediaGrid"); host.innerHTML = "";
+        const slots = [];
+        (cfg.hero.images || []).forEach((im, i) => slots.push({ label: `Hero Gallery #${i + 1}`, get: () => cfg.hero.images[i].src, set: (v) => cfg.hero.images[i].src = v, path: im.src.startsWith("assets/") ? im.src : `assets/hero-${i + 1}.jpg` }));
+        (cfg.setupGuide || []).forEach((g, i) => slots.push({ label: `Guide Step ${g.step}`, get: () => cfg.setupGuide[i].img, set: (v) => cfg.setupGuide[i].img = v, path: g.img.startsWith("assets/") ? g.img : `assets/guide-${i + 1}.png` }));
+        slots.push({ label: "Android QR Image", get: () => cfg.downloads.qrImage, set: (v) => cfg.downloads.qrImage = v, path: "assets/android-qr.png" });
+
+        const qCount = Object.keys(pendingMedia).length;
+        $("pendingMediaBadge").textContent = `${qCount} image(s) queued for publish`;
+        $("pendingMediaBadge").classList.toggle("hidden", qCount === 0);
+
+        slots.forEach(sl => {
+          const card = document.createElement("div"); card.className = "media-card";
+          const curSrc = pendingMedia[sl.path] ? ("data:image/jpeg;base64," + pendingMedia[sl.path]) : sl.get();
+          card.innerHTML = `<img class="media-thumb" src="${curSrc}" alt="${sl.label}" /><div style="flex:1;min-width:0;"><div style="font-weight:600;font-size:12.5px;margin-bottom:4px;">${sl.label}</div><input class="input" style="padding:5px 7px;font-size:11.5px;margin-bottom:6px;" value="${sl.get()}" /><label class="btn btn-sm" style="margin:0;">Upload Image<input type="file" accept="image/*" class="hidden" /></label></div>`;
+          card.querySelector(".input").oninput = e => { sl.set(e.target.value.trim()); markDirty(); };
+          card.querySelector("input[type=file]").onchange = async e => {
+            const file = e.target.files?.[0]; if (!file) return;
+            const { dataUrl, b64 } = await compressImageFile(file);
+            pendingMedia[sl.path] = b64;
+            store.savePendingMedia(pendingMedia);
+            sl.set(sl.path);
+            card.querySelector("img").src = dataUrl;
+            renderMedia(); markDirty();
+            toast(`Queued ${sl.path} for Publish Live`);
+          };
+          host.appendChild(card);
+        });
+      }
+
+      function collectCms() {
         cfg.payment.accountName = $("edPayName").value.trim();
         cfg.payment.accountNo = $("edPayNo").value.trim();
         cfg.payment.branch = $("edPayBranch").value.trim();
@@ -591,117 +532,87 @@
         cfg.hero.subtitle = $("edHeroSub").value.trim();
         cfg.hero.highlights = $("edHighlights").value.split("\n").map(s => s.trim()).filter(Boolean);
         cfg.footerNote = $("edFooter").value.trim();
-        cfg.downloads.version = $("edDlVer").value.trim();
-        cfg.downloads.edition = $("edDlEd").value.trim();
-        cfg.downloads.releaseNote = $("edDlNote").value.trim();
-        cfg.downloads.setupUrl = $("edDlSetup").value.trim();
-        cfg.downloads.portableUrl = $("edDlPort").value.trim();
-        cfg.downloads.apkUrl = $("edDlApk").value.trim();
+        cfg.ordersSheetUrl = $("edSheetUrl").value.trim();
       }
 
-      $("savePreviewBtn").onclick = () => {
-        collectCmsFromInputs();
-        store.saveCmsOverride(cfg);
-        $("previewBadge").classList.remove("hidden");
-        toast("Saved local preview. Open Storefront to inspect.");
+      $("reloadPreviewBtn").onclick = () => { $("livePreviewFrame").src = "index.html?t=" + Date.now(); };
+      $("savePreviewBtn").onclick = () => { collectCms(); store.saveCmsOverride(cfg); markDirty(); toast("Preview saved locally"); };
+      $("saveSetBtn").onclick = () => {
+        collectCms(); store.saveCmsOverride(cfg);
+        store.saveAdminSettings({ ghRepo: $("setGhRepo").value.trim(), ghBranch: $("setGhBranch").value.trim(), ghToken: $("setGhToken").value.trim() });
+        toast("Settings saved");
       };
+      $("dlCfgBtn").onclick = () => { collectCms(); store.downloadFile("site_config.json", JSON.stringify(cfg, null, 2), "application/json"); };
+      $("discardPreviewBtn").onclick = async () => { store.clearCmsOverride(); store.clearPendingMedia(); pendingMedia = {}; cfg = await store.loadConfig(); $("dirtyBadge").classList.add("hidden"); renderEditors(); toast("Discarded local preview"); };
 
       $("publishLiveBtn").onclick = async () => {
-        collectCmsFromInputs();
-        store.saveCmsOverride(cfg);
+        collectCms(); store.saveCmsOverride(cfg);
         const set = store.getAdminSettings();
-        if (!set.ghToken) {
-          toast("Add GitHub token in Settings tab, or download site_config.json.");
-          document.querySelector('[data-tab="settings"]').click();
-          return;
-        }
+        if (!set.ghToken) { toast("Enter GitHub token in Google Sheets & Publish tab"); document.querySelector('[data-tab="settings"]').click(); return; }
         try {
-          toast("Publishing to GitHub Pages...");
+          const mediaPaths = Object.keys(pendingMedia);
+          for (const mp of mediaPaths) {
+            toast(`Uploading ${mp}...`);
+            await store.publishFileToGitHub(mp, pendingMedia[mp], `Update ${mp} via Admin`, set);
+          }
+          toast("Publishing site_config.json...");
           await store.publishConfigToGitHub(cfg, set);
-          store.clearCmsOverride();
-          $("previewBadge").classList.add("hidden");
-          toast("Published live to site_config.json!");
-        } catch (e) {
-          toast(e.message || "Publish failed");
-        }
+          store.clearCmsOverride(); store.clearPendingMedia(); pendingMedia = {};
+          $("dirtyBadge").classList.add("hidden");
+          renderMedia();
+          toast("Published live!");
+        } catch (e) { toast(e.message || "Publish failed"); }
       };
 
-      $("saveAdminSetBtn").onclick = () => {
-        store.saveAdminSettings({
-          ghRepo: $("setGhRepo").value.trim(),
-          ghBranch: $("setGhBranch").value.trim(),
-          ghToken: $("setGhToken").value.trim(),
-          webhookUrl: $("setWebhook").value.trim()
-        });
-        toast("Admin settings saved locally");
+      $("copyGsBtn").onclick = async () => {
+        try { const txt = await (await fetch("google_sheets_orders.gs")).text(); await navigator.clipboard.writeText(txt); toast("Copied google_sheets_orders.gs!"); }
+        catch { toast("Open google_sheets_orders.gs from repo to copy"); }
       };
-
-      $("downloadCfgBtn").onclick = () => {
-        collectCmsFromInputs();
-        store.downloadFile("site_config.json", JSON.stringify(cfg, null, 2), "application/json");
+      $("testSheetBtn").onclick = async () => {
+        const url = $("edSheetUrl").value.trim(); if (!url) return toast("Enter Web App URL first");
+        try { const r = await fetch(url + "?action=ping"); const j = await r.json(); toast(j.ok ? "Google Sheet connected!" : "Unexpected response"); }
+        catch { toast("Could not reach Sheet URL"); }
       };
-
-      $("resetOverrideBtn").onclick = async () => {
-        store.clearCmsOverride();
-        cfg = await store.loadConfig();
-        $("previewBadge").classList.add("hidden");
-        renderPricingAndContent();
-        toast("Discarded local preview overrides");
+      $("chgPassBtn").onclick = async () => {
+        const np = $("newPassInp").value; if (np.length < 6) return toast("Minimum 6 characters");
+        const h = await store.setNewPasscode(np);
+        $("newPassInp").value = ""; $("hashDisplay").textContent = h;
+        toast("Passcode hash updated");
       };
-
-      $("changePassBtn").onclick = () => {
-        const np = $("newPassInput").value.trim();
-        if (np.length < 4) { toast("Passcode must be at least 4 characters."); return; }
-        store.setAdminPass(np);
-        $("newPassInput").value = "";
-        toast("Passcode updated");
-      };
-
       $("exportCsvBtn").onclick = () => store.downloadFile("lumio_orders.csv", store.exportOrdersCsv(store.getOrders()), "text/csv;charset=utf-8");
-      $("exportOrdersJsonBtn").onclick = () => store.downloadFile("lumio_orders_backup.json", JSON.stringify(store.getOrders(), null, 2), "application/json");
-      $("importOrdersFile").onchange = async (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        try {
-          const parsed = JSON.parse(await file.text());
-          if (Array.isArray(parsed)) { store.saveOrders(parsed); renderOrders(); toast("Orders imported"); }
-        } catch { toast("Invalid JSON file"); }
+      $("expOrdersBtn").onclick = () => store.downloadFile("lumio_orders_backup.json", JSON.stringify(store.getOrders(), null, 2), "application/json");
+      $("impOrdersInp").onchange = async e => {
+        const f = e.target.files?.[0]; if (!f) return;
+        try { const p = JSON.parse(await f.text()); if (Array.isArray(p)) { store.saveOrders(p); renderOrders(); toast("Imported orders"); } } catch { toast("Invalid JSON"); }
       };
-      $("clearDemoBtn").onclick = () => { store.clearDemoOrders(); renderOrders(); toast("Demo orders removed"); };
-      $("orderSearch").oninput = renderOrders;
-      $("orderFilterStatus").onchange = renderOrders;
 
-      // Manual order modal
-      $("addManualOrderBtn").onclick = () => {
-        $("mProd").innerHTML = cfg.products.map(p => `<option value="${p.id}">${p.name} (${store.formatBDT(p.price)})</option>`).join("");
-        $("mZone").innerHTML = cfg.deliveryZones.map(z => `<option value="${z.id}">${z.label} (${store.formatBDT(z.fee)})</option>`).join("");
+      $("addManualBtn").onclick = () => {
+        $("mProd").innerHTML = cfg.products.map(p => `<option value="${p.id}">${p.name}</option>`).join("");
+        $("mZone").innerHTML = cfg.deliveryZones.map(z => `<option value="${z.id}">${z.label}</option>`).join("");
         $("manualModal").classList.remove("hidden");
       };
       $("closeManualBtn").onclick = () => $("manualModal").classList.add("hidden");
-      $("manualOrderForm").onsubmit = async (e) => {
+      $("manualForm").onsubmit = async e => {
         e.preventDefault();
         const prod = cfg.products.find(p => p.id === $("mProd").value) || cfg.products[0];
         const zone = cfg.deliveryZones.find(z => z.id === $("mZone").value) || cfg.deliveryZones[0];
         const qty = Math.max(1, parseInt($("mQty").value, 10) || 1);
         const subtotal = prod.price * qty;
+        const total = subtotal + zone.fee;
+        const adv = Math.min(Number(cfg.advancePayment) || 1000, total);
         await store.createOrder({
-          productId: prod.id, productName: prod.name, unitPrice: prod.price, qty,
-          subtotal, zoneId: zone.id, zoneLabel: zone.label, deliveryFee: zone.fee, total: subtotal + zone.fee,
-          customerName: $("mName").value.trim(), phone: store.normalizeBdPhone($("mPhone").value) || $("mPhone").value.trim(),
+          productId: prod.id, productName: prod.name, unitPrice: prod.price, qty, subtotal,
+          zoneId: zone.id, zoneLabel: zone.label, deliveryFee: zone.fee, total,
+          advanceAmount: adv, dueOnDelivery: total - adv, paymentOption: "advance",
+          customerName: $("mName").value.trim(), phone: store.normalizePhone($("mPhone").value) || $("mPhone").value.trim(),
           district: zone.label, address: $("mAddr").value.trim(), note: "",
-          paymentMethod: $("mPay").value, senderNumber: "Manual", trxId: $("mTrx").value.trim(),
-          reference: cfg.payment.reference
-        });
-        $("manualModal").classList.add("hidden");
-        $("manualOrderForm").reset();
-        renderOrders();
-        toast("Manual order added");
+          paymentMethod: "bkash", senderNumber: "Manual", trxId: $("mTrx").value.trim(),
+          reference: cfg.payment.reference, courier: $("mCourier").value
+        }, cfg);
+        $("manualModal").classList.add("hidden"); $("manualForm").reset(); renderOrders(); toast("Manual order saved");
       };
 
-      function renderAll() {
-        renderOrders();
-        renderPricingAndContent();
-      }
+      function renderAll() { renderOrders(); renderEditors(); }
     })();
   </script>
 </body>
