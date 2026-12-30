@@ -1,32 +1,33 @@
-/* Lumio Storefront & Admin Shared Client Engine (zero external dependencies) */
+/* Lumio Storefront, Manual, Order & Admin Shared Client Engine */
 (function (global) {
   "use strict";
 
   const STORAGE_KEYS = {
-    CMS_OVERRIDE: "lumio_cms_override_v1",
-    ORDERS: "lumio_orders_v1",
-    ADMIN_PASS: "lumio_admin_pass_v1",
-    ADMIN_SETTINGS: "lumio_admin_settings_v1",
-    DEMO_SEEDED: "lumio_demo_orders_seeded_v1"
+    CMS_OVERRIDE: "lumio_cms_override_v2",
+    PENDING_MEDIA: "lumio_pending_media_v2",
+    ORDERS: "lumio_orders_v2",
+    ADMIN_PASS_HASH: "lumio_admin_pass_hash_v2",
+    ADMIN_SETTINGS: "lumio_admin_settings_v2"
   };
 
-  const DEFAULT_PASS = "lumio2026";
+  // Salted SHA-256 hash only — plaintext passcode is never stored anywhere
+  const PASS_SALT = "lumio_admin_salt_2026:";
+  const DEFAULT_PASS_HASH = "5427df243ef636902b9d969fa30a8b4d2c11ff287cb38d4a36140b1f95da3d7f";
   const RELEASE_BASE = "https://github.com/tsid001/lumio-releases/releases/download/v2.off";
 
   const DEFAULT_CONFIG = {
     brand: "Lumio",
-    tagline: "Ambient Desk Lighting · Engineered by TSR",
-    announcement: "Now accepting orders across Bangladesh · Sealed Offline Edition (v2.off) included",
+    tagline: "Precision Ambient Desk Lighting · Engineered by TSR",
+    announcement: "Direct shipping via Steadfast & Pathao · Advance payment ৳1,000 to confirm your order",
     hero: {
       eyebrow: "Lumio · Ambient Desk Lamp",
-      title: "Calm, responsive light for your desk.",
-      subtitle: "Real-time screen & audio sync with zero cloud dependency. Crafted for clean workspaces, accurate whites (2000K–6500K), and distraction-free daily focus.",
-      badge: "Sealed Offline Edition · v2.off",
+      title: "Responsive light, engineered for modern desks.",
+      subtitle: "Ultra-fluid screen sync, true desktop audio visualization, and studio-grade whites (2000K–6500K). Built to run directly on your local network and USB with zero subscriptions or cloud delays.",
       highlights: [
-        "120 Hz flicker-free solid & ambient · 200 Hz Gaming & Audio USB sync",
-        "GPU mipmap screen capture (<8 KB/frame) — zero video/game lag",
-        "WORD1-WORD2 group pairing for conflict-free multi-lamp setups",
-        "100% offline local privacy — no account, no cloud, no telemetry"
+        "Up to 200 Hz USB sync & 120 Hz flicker-free solid lighting",
+        "GPU mipmap capture (<8 KB/frame) — zero game or video lag",
+        "Direct desktop audio loopback with 9 reactive effects",
+        "Human-readable group codes for multi-lamp setups"
       ],
       images: [
         { src: "assets/hero-lamp.png", alt: "Lumio Ambient Desk Lamp" },
@@ -39,83 +40,64 @@
       {
         id: "lumio-single",
         name: "Lumio Ambient Desk Lamp",
-        subtitle: "1× Lumio Lamp · USB-C Cable · Windows & Android Offline Apps",
-        price: 4490,
-        comparePrice: 5200,
+        subtitle: "1× Lumio Lamp · USB-C Data Cable · Windows & Android Apps",
+        price: 1500,
+        comparePrice: 1850,
         currency: "৳",
         badge: "Best Seller",
         inStock: true,
         itemsIncluded: [
-          "Lumio Ambient Desk Lamp (USB-C)",
+          "1× Lumio Ambient Desk Lamp (USB-C)",
           "High-speed USB data cable",
-          "Lumio Sync for Windows (v2.off Offline)",
-          "Lumio Companion for Android (v2.off Offline)",
-          "12-month local hardware support (Bangladesh)"
+          "Lumio Sync for Windows & Lumio for Android",
+          "Quick start & multi-device pairing guide"
         ]
       },
       {
         id: "lumio-dual",
         name: "Lumio Dual Desk Bundle",
         subtitle: "2× Lumio Lamps · Synchronized Left & Right Desk Setup",
-        price: 8490,
-        comparePrice: 10400,
+        price: 2800,
+        comparePrice: 3700,
         currency: "৳",
-        badge: "Save ৳1,910",
+        badge: "Save ৳200",
         inStock: true,
         itemsIncluded: [
           "2× Lumio Ambient Desk Lamps (USB-C)",
           "2× High-speed USB data cables",
-          "Pre-ready for WORD1-WORD2 multi-lamp group pairing",
-          "Lumio Sync for Windows + Android Offline Apps",
-          "12-month local hardware support (Bangladesh)"
+          "Ready for synchronized Left / Right or Mirror Pair setup",
+          "Lumio Sync for Windows & Lumio for Android"
         ]
       }
     ],
+    advancePayment: 1000,
     deliveryZones: [
       { id: "inside_dhaka", label: "Inside Dhaka City", fee: 80, eta: "24–48 hrs" },
-      { id: "sub_dhaka", label: "Gazipur, Savar, Narayanganj & Sub-Dhaka", fee: 100, eta: "2–3 days" },
-      { id: "outside_dhaka", label: "Outside Dhaka (All 64 Districts)", fee: 150, eta: "2–4 days" }
+      { id: "sub_dhaka", label: "Gazipur, Savar & Narayanganj", fee: 100, eta: "2–3 days" },
+      { id: "outside_dhaka", label: "Outside Dhaka (All Districts)", fee: 150, eta: "2–4 days" }
     ],
+    couriers: ["Steadfast", "Pathao"],
     payment: {
       accountName: "Efazul Islam",
       accountNo: "4018 26644 3300",
-      branch: "AB Bank, Board Bazar, Gazipur",
+      branch: "AB Bank, Gazipur",
       bkash: "+8801998532970",
       reference: "Lumio_Desk",
-      note: "Use Reference 'Lumio_Desk' when sending payment via bKash or AB Bank transfer. Enter your Sender Number and Transaction ID (TrxID) below for quick confirmation."
+      note: "Send ৳1,000 advance (or full total) via bKash or AB Bank using Reference 'Lumio_Desk'. Enter your Sender Number and Transaction ID (TrxID) for quick confirmation."
     },
+    ordersSheetUrl: "",
+    uniqueFeatures: [],
+    setupGuide: [],
     downloads: {
-      version: "v2.off",
-      edition: "Sealed Offline Edition",
-      releaseNote: "Offline-only desktop and Android companion apps with zero OTA checks, hardware-bound verification, single-instance focus lock, USB hot-plug auto-reconnect, GPU mipmap zero-lag capture, and WORD1-WORD2 group pairing.",
       setupUrl: RELEASE_BASE + "/LumioSync-v2.off-Setup.exe",
       portableUrl: RELEASE_BASE + "/LumioSync-v2.off-Portable.exe",
       apkUrl: RELEASE_BASE + "/LumioSync-v2.off-Android.apk",
-      qrImage: "assets/android-qr.png"
+      qrImage: "assets/android-qr.png",
+      note: "Lamp firmware updates are packaged inside Lumio Sync and the Android app and can be pushed directly to older lamps whenever needed."
     },
-    specs: [
-      { k: "Software Edition", v: "Sealed Offline Edition (v2.off)" },
-      { k: "Refresh Rate", v: "120 Hz solid & ambient · 200 Hz Gaming & Audio (USB)" },
-      { k: "Screen Capture", v: "GPU mipmap downsample (<8 KB/frame, zero playback lag)" },
-      { k: "White Range", v: "2000K – 6500K smooth Kelvin tuning" },
-      { k: "Audio Visualizer", v: "Desktop loopback · 9 FX · 3-Band Mixing" },
-      { k: "Connectivity", v: "USB Direct (Plug & Play) + Local Wi-Fi + Bluetooth Setup" },
-      { k: "Group Pairing", v: "Short WORD1-WORD2 group code with leader hierarchy" },
-      { k: "Windows App", v: "Windows 10 / 11 (x64) · Single-instance + Auto hot-plug" },
-      { k: "Android App", v: "Android 8.0+ (API 26–35) · Companion remote" },
-      { k: "Privacy & Security", v: "100% offline local control · Hardware-bound verification" }
-    ],
-    faq: [
-      {
-        q: "How do I place and confirm an order in Bangladesh?",
-        a: "Choose your package and delivery area in the Order section below. Pay via bKash or AB Bank transfer using Reference 'Lumio_Desk', then enter your Sender Number and TrxID. We confirm orders within a few hours and dispatch via Steadfast, Pathao, RedX, or Sundarban Courier."
-      },
-      {
-        q: "Is Cash on Delivery (COD) available?",
-        a: "Yes. For Cash on Delivery outside Board Bazar, simply send the delivery charge via bKash first to confirm your order and pay the product amount on delivery."
-      }
-    ],
-    footerNote: "Lumio Ambient Lighting · Engineered by TSR · Dhaka & Gazipur, Bangladesh"
+    specs: [],
+    faq: [],
+    footerNote: "Lumio Ambient Desk Lighting · Engineered by TSR · Dhaka & Gazipur"
   };
 
   const BD_DISTRICTS = [
@@ -124,18 +106,12 @@
     "Cox's Bazar", "Brahmanbaria", "Tangail", "Narsingdi", "Feni", "Noakhali",
     "Dinajpur", "Kushtia", "Pabna", "Sirajganj", "Faridpur", "Other District"
   ];
-
-  const COURIERS = ["Steadfast", "Pathao Courier", "RedX", "Sundarban Courier", "Self Delivery"];
+  const COURIERS = ["Steadfast", "Pathao"];
   const ORDER_STATUSES = ["pending", "confirmed", "packed", "shipped", "delivered", "cancelled"];
-  const PAYMENT_STATUSES = ["unverified", "paid", "cod_due"];
+  const PAYMENT_STATUSES = ["unverified", "advance_paid", "full_paid"];
 
-  function deepClone(v) {
-    return JSON.parse(JSON.stringify(v));
-  }
-
-  function safeJsonParse(raw, fallback) {
-    try { return JSON.parse(raw); } catch { return fallback; }
-  }
+  function deepClone(v) { return JSON.parse(JSON.stringify(v)); }
+  function safeJsonParse(raw, fb) { try { return JSON.parse(raw); } catch { return fb; } }
 
   function formatBDT(amount, currency) {
     const cur = currency || "৳";
@@ -143,7 +119,7 @@
     return cur + num.toLocaleString("en-US");
   }
 
-  function normalizeBdPhone(phone) {
+  function normalizePhone(phone) {
     const d = String(phone || "").replace(/[^\d+]/g, "");
     if (/^\+8801[3-9]\d{8}$/.test(d)) return d;
     if (/^8801[3-9]\d{8}$/.test(d)) return "+" + d;
@@ -162,6 +138,27 @@
     return "LUM-" + yy + mm + dd + "-" + rnd;
   }
 
+  async function hashPasscode(raw) {
+    const enc = new TextEncoder().encode(PASS_SALT + String(raw || ""));
+    const buf = await crypto.subtle.digest("SHA-256", enc);
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function getStoredPassHash() {
+    return localStorage.getItem(STORAGE_KEYS.ADMIN_PASS_HASH) || DEFAULT_PASS_HASH;
+  }
+
+  async function verifyPasscode(raw) {
+    const h = await hashPasscode(raw);
+    return h === getStoredPassHash();
+  }
+
+  async function setNewPasscode(raw) {
+    const h = await hashPasscode(raw);
+    localStorage.setItem(STORAGE_KEYS.ADMIN_PASS_HASH, h);
+    return h;
+  }
+
   async function loadConfig() {
     let base = deepClone(DEFAULT_CONFIG);
     try {
@@ -170,164 +167,158 @@
         const remote = await resp.json();
         if (remote && typeof remote === "object") base = Object.assign({}, base, remote);
       }
-    } catch {
-      // Fallback to DEFAULT_CONFIG (e.g. file:// preview)
-    }
-    const overrideRaw = localStorage.getItem(STORAGE_KEYS.CMS_OVERRIDE);
-    if (overrideRaw) {
-      const ov = safeJsonParse(overrideRaw, null);
-      if (ov && typeof ov === "object") {
-        base = Object.assign({}, base, ov);
-      }
+    } catch { }
+    const ovRaw = localStorage.getItem(STORAGE_KEYS.CMS_OVERRIDE);
+    if (ovRaw) {
+      const ov = safeJsonParse(ovRaw, null);
+      if (ov && typeof ov === "object") base = Object.assign({}, base, ov);
     }
     return base;
   }
 
-  function saveCmsOverride(cfg) {
-    localStorage.setItem(STORAGE_KEYS.CMS_OVERRIDE, JSON.stringify(cfg));
-  }
+  function saveCmsOverride(cfg) { localStorage.setItem(STORAGE_KEYS.CMS_OVERRIDE, JSON.stringify(cfg)); }
+  function clearCmsOverride() { localStorage.removeItem(STORAGE_KEYS.CMS_OVERRIDE); }
+  function hasCmsOverride() { return Boolean(localStorage.getItem(STORAGE_KEYS.CMS_OVERRIDE)); }
 
-  function clearCmsOverride() {
-    localStorage.removeItem(STORAGE_KEYS.CMS_OVERRIDE);
+  function getPendingMedia() {
+    return safeJsonParse(localStorage.getItem(STORAGE_KEYS.PENDING_MEDIA) || "{}", {});
   }
-
-  function hasCmsOverride() {
-    return Boolean(localStorage.getItem(STORAGE_KEYS.CMS_OVERRIDE));
+  function savePendingMedia(obj) {
+    localStorage.setItem(STORAGE_KEYS.PENDING_MEDIA, JSON.stringify(obj));
   }
-
-  function seedDemoOrdersIfEmpty() {
-    if (localStorage.getItem(STORAGE_KEYS.DEMO_SEEDED)) return;
-    const existing = safeJsonParse(localStorage.getItem(STORAGE_KEYS.ORDERS) || "[]", []);
-    if (existing.length > 0) {
-      localStorage.setItem(STORAGE_KEYS.DEMO_SEEDED, "1");
-      return;
-    }
-    const now = Date.now();
-    const demo = [
-      {
-        id: "LUM-261230-D8K2",
-        isDemo: true,
-        createdAt: new Date(now - 1000 * 60 * 60 * 5).toISOString(),
-        productId: "lumio-single",
-        productName: "Lumio Ambient Desk Lamp",
-        unitPrice: 4490,
-        qty: 1,
-        subtotal: 4490,
-        zoneId: "inside_dhaka",
-        zoneLabel: "Inside Dhaka City",
-        deliveryFee: 80,
-        total: 4570,
-        customerName: "Tanvir Ahmed",
-        phone: "+8801711223344",
-        district: "Dhaka",
-        address: "House 14, Road 6, Dhanmondi, Dhaka-1209",
-        note: "Call before delivery after 5 PM",
-        paymentMethod: "bkash",
-        senderNumber: "01711223344",
-        trxId: "BK9X4M2P7Q",
-        reference: "Lumio_Desk",
-        paymentStatus: "paid",
-        orderStatus: "shipped",
-        courier: "Steadfast",
-        trackingId: "SF-BD-884120",
-        adminNote: "Demo order — verified bKash"
-      },
-      {
-        id: "LUM-261230-M4R9",
-        isDemo: true,
-        createdAt: new Date(now - 1000 * 60 * 45).toISOString(),
-        productId: "lumio-dual",
-        productName: "Lumio Dual Desk Bundle",
-        unitPrice: 8490,
-        qty: 1,
-        subtotal: 8490,
-        zoneId: "sub_dhaka",
-        zoneLabel: "Gazipur, Savar, Narayanganj & Sub-Dhaka",
-        deliveryFee: 100,
-        total: 8590,
-        customerName: "Nafisa Rahman",
-        phone: "+8801912345678",
-        district: "Gazipur",
-        address: "Flat 4B, Board Bazar Main Road, Gazipur",
-        note: "",
-        paymentMethod: "bank",
-        senderNumber: "AB Bank Transfer",
-        trxId: "AB40182699",
-        reference: "Lumio_Desk",
-        paymentStatus: "unverified",
-        orderStatus: "pending",
-        courier: "Self Delivery",
-        trackingId: "",
-        adminNote: "Demo order — awaiting bank check"
-      }
-    ];
-    localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(demo));
-    localStorage.setItem(STORAGE_KEYS.DEMO_SEEDED, "1");
+  function clearPendingMedia() {
+    localStorage.removeItem(STORAGE_KEYS.PENDING_MEDIA);
   }
 
   function getOrders() {
-    seedDemoOrdersIfEmpty();
     const list = safeJsonParse(localStorage.getItem(STORAGE_KEYS.ORDERS) || "[]", []);
     return Array.isArray(list) ? list : [];
   }
-
-  function saveOrders(list) {
-    localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(list));
-  }
+  function saveOrders(list) { localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(list)); }
 
   function getAdminSettings() {
     return Object.assign(
-      { webhookUrl: "", ghRepo: "tsid001/lumio-releases", ghBranch: "main", ghToken: "" },
+      { ghRepo: "tsid001/lumio-releases", ghBranch: "main", ghToken: "" },
       safeJsonParse(localStorage.getItem(STORAGE_KEYS.ADMIN_SETTINGS) || "{}", {})
     );
   }
+  function saveAdminSettings(s) { localStorage.setItem(STORAGE_KEYS.ADMIN_SETTINGS, JSON.stringify(s)); }
 
-  function saveAdminSettings(s) {
-    localStorage.setItem(STORAGE_KEYS.ADMIN_SETTINGS, JSON.stringify(s));
-  }
-
-  function getAdminPass() {
-    return localStorage.getItem(STORAGE_KEYS.ADMIN_PASS) || DEFAULT_PASS;
-  }
-
-  function setAdminPass(next) {
-    localStorage.setItem(STORAGE_KEYS.ADMIN_PASS, String(next || DEFAULT_PASS));
-  }
-
-  async function createOrder(orderInput) {
-    const orders = getOrders();
+  async function createOrder(orderInput, cfg) {
     const order = Object.assign(
       {
         id: generateOrderId(),
-        isDemo: false,
         createdAt: new Date().toISOString(),
-        paymentStatus: orderInput.paymentMethod === "cod" ? "cod_due" : "unverified",
+        paymentStatus: "unverified",
         orderStatus: "pending",
-        courier: "Steadfast",
+        courier: COURIERS.includes(orderInput.courier) ? orderInput.courier : "Steadfast",
         trackingId: "",
         adminNote: ""
       },
       orderInput
     );
+    const orders = getOrders();
     orders.unshift(order);
     saveOrders(orders);
 
-    const settings = getAdminSettings();
-    if (settings.webhookUrl && /^https?:\/\//i.test(settings.webhookUrl)) {
+    const sheetUrl = (cfg && cfg.ordersSheetUrl) || "";
+    let sheetSynced = false;
+    if (sheetUrl && /^https:\/\/script\.google\.com\//i.test(sheetUrl)) {
       try {
-        await fetch(settings.webhookUrl, {
+        const res = await fetch(sheetUrl, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(order)
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "create", order })
         });
+        if (res.ok) sheetSynced = true;
       } catch {
-        // Non-blocking best-effort webhook
+        try {
+          await fetch(sheetUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "create", order })
+          });
+          sheetSynced = true;
+        } catch { }
       }
     }
-    return order;
+    return Object.assign({}, order, { sheetSynced });
   }
 
-  function updateOrder(id, patch) {
+  async function trackOrders(query, cfg) {
+    const q = String(query || "").trim();
+    const qUp = q.toUpperCase();
+    const qPhone = normalizePhone(q);
+    const byId = new Map();
+
+    // Local matches
+    getOrders().forEach(o => {
+      if (o.id.toUpperCase() === qUp || (qPhone && normalizePhone(o.phone) === qPhone)) {
+        byId.set(o.id, o);
+      }
+    });
+
+    // Live Google Sheet lookup (non-PII fields)
+    const sheetUrl = (cfg && cfg.ordersSheetUrl) || "";
+    if (sheetUrl && /^https:\/\/script\.google\.com\//i.test(sheetUrl)) {
+      try {
+        const r = await fetch(sheetUrl + "?action=track&q=" + encodeURIComponent(q), { cache: "no-store" });
+        if (r.ok) {
+          const data = await r.json();
+          if (data && Array.isArray(data.orders)) {
+            data.orders.forEach(o => byId.set(o.id, o));
+          }
+        }
+      } catch { }
+    }
+    return Array.from(byId.values());
+  }
+
+  async function fetchSheetOrders(cfg, passHash) {
+    const sheetUrl = (cfg && cfg.ordersSheetUrl) || "";
+    if (!sheetUrl) throw new Error("Google Sheets Web App URL is not set.");
+    const res = await fetch(sheetUrl, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "list", passHash })
+    });
+    if (!res.ok) throw new Error("Sheet request failed (" + res.status + ")");
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || "Failed to load orders");
+    saveOrders(data.orders || []);
+    return data.orders || [];
+  }
+
+  async function updateSheetOrder(cfg, passHash, id, patch) {
+    const sheetUrl = (cfg && cfg.ordersSheetUrl) || "";
+    if (!sheetUrl) return false;
+    try {
+      const res = await fetch(sheetUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "update", passHash, id, patch })
+      });
+      if (res.ok) return true;
+    } catch { }
+    return false;
+  }
+
+  async function deleteSheetOrder(cfg, passHash, id) {
+    const sheetUrl = (cfg && cfg.ordersSheetUrl) || "";
+    if (!sheetUrl) return false;
+    try {
+      const res = await fetch(sheetUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "delete", passHash, id })
+      });
+      if (res.ok) return true;
+    } catch { }
+    return false;
+  }
+
+  function updateOrderLocal(id, patch) {
     const orders = getOrders();
     const idx = orders.findIndex(o => o.id === id);
     if (idx < 0) return null;
@@ -336,18 +327,12 @@
     return orders[idx];
   }
 
-  function deleteOrder(id) {
-    saveOrders(getOrders().filter(o => o.id !== id));
-  }
-
-  function clearDemoOrders() {
-    saveOrders(getOrders().filter(o => !o.isDemo));
-  }
+  function deleteOrderLocal(id) { saveOrders(getOrders().filter(o => o.id !== id)); }
 
   function exportOrdersCsv(orders) {
     const headers = [
       "Order ID", "Date", "Customer", "Phone", "District", "Address",
-      "Package", "Qty", "Subtotal", "Delivery Fee", "Total",
+      "Package", "Qty", "Subtotal", "Delivery Fee", "Total", "Advance", "Due On Delivery",
       "Payment Method", "Sender", "TrxID", "Reference", "Payment Status",
       "Order Status", "Courier", "Tracking ID", "Note"
     ];
@@ -356,7 +341,7 @@
     (orders || getOrders()).forEach(o => {
       rows.push([
         o.id, o.createdAt, o.customerName, o.phone, o.district, o.address,
-        o.productName, o.qty, o.subtotal, o.deliveryFee, o.total,
+        o.productName, o.qty, o.subtotal, o.deliveryFee, o.total, o.advanceAmount, o.dueOnDelivery,
         o.paymentMethod, o.senderNumber, o.trxId, o.reference, o.paymentStatus,
         o.orderStatus, o.courier, o.trackingId, o.note
       ].map(esc).join(","));
@@ -368,19 +353,17 @@
     const blob = new Blob([content], { type: mime || "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
     setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 100);
   }
 
-  async function publishConfigToGitHub(cfg, settings) {
+  async function publishFileToGitHub(repoPath, base64Content, message, settings) {
     const repo = (settings.ghRepo || "tsid001/lumio-releases").trim();
     const branch = (settings.ghBranch || "main").trim();
     const token = (settings.ghToken || "").trim();
-    if (!token) throw new Error("Add your GitHub Personal Access Token in Settings to publish live.");
-    const apiUrl = "https://api.github.com/repos/" + repo + "/contents/site_config.json";
+    if (!token) throw new Error("Add your GitHub token in Settings to publish live.");
+    const apiUrl = "https://api.github.com/repos/" + repo + "/contents/" + repoPath;
     const hdr = {
       Authorization: "Bearer " + token,
       Accept: "application/vnd.github+json",
@@ -392,18 +375,45 @@
       const existing = await getResp.json();
       sha = existing.sha;
     } else if (getResp.status !== 404) {
-      throw new Error("GitHub read failed (" + getResp.status + "). Check repo/token.");
+      throw new Error("GitHub read failed (" + getResp.status + ").");
     }
-    const jsonText = JSON.stringify(cfg, null, 2);
-    const b64 = btoa(unescape(encodeURIComponent(jsonText)));
-    const body = { message: "Update Lumio storefront config via Admin Portal", content: b64, branch: branch };
+    const body = { message: message || ("Update " + repoPath), content: base64Content, branch };
     if (sha) body.sha = sha;
     const putResp = await fetch(apiUrl, { method: "PUT", headers: hdr, body: JSON.stringify(body) });
     if (!putResp.ok) {
       const errTxt = await putResp.text().catch(() => "");
-      throw new Error("Publish failed (" + putResp.status + "): " + errTxt.slice(0, 120));
+      throw new Error("Publish failed (" + putResp.status + "): " + errTxt.slice(0, 100));
     }
     return await putResp.json();
+  }
+
+  async function publishConfigToGitHub(cfg, settings) {
+    const jsonText = JSON.stringify(cfg, null, 2);
+    const b64 = btoa(unescape(encodeURIComponent(jsonText)));
+    return await publishFileToGitHub("site_config.json", b64, "Update site_config.json via Admin", settings);
+  }
+
+  async function fetchReleaseArchive() {
+    const res = await fetch("https://api.github.com/repos/tsid001/lumio-releases/releases?per_page=10", { cache: "no-store" });
+    if (!res.ok) return [];
+    const rels = await res.json();
+    if (!Array.isArray(rels)) return [];
+    return rels.map(r => {
+      const assets = (r.assets || [])
+        .filter(a => {
+          const n = String(a.name || "").toLowerCase();
+          // Strictly hide all firmware binaries & manifests from public website
+          return (n.endsWith(".exe") || n.endsWith(".apk")) && !n.includes("firmware");
+        })
+        .map(a => ({
+          name: a.name,
+          url: a.browser_download_url,
+          kind: String(a.name).toLowerCase().endsWith(".apk")
+            ? "Android App (.apk)"
+            : (String(a.name).toLowerCase().includes("portable") ? "Lumio Sync Portable" : "Lumio Sync Installer")
+        }));
+      return { date: (r.published_at || "").slice(0, 10), name: r.name || "Lumio Release", assets };
+    }).filter(r => r.assets.length > 0);
   }
 
   global.LumioStore = {
@@ -414,24 +424,34 @@
     PAYMENT_STATUSES,
     deepClone,
     formatBDT,
-    normalizeBdPhone,
+    normalizePhone,
     generateOrderId,
+    hashPasscode,
+    getStoredPassHash,
+    verifyPasscode,
+    setNewPasscode,
     loadConfig,
     saveCmsOverride,
     clearCmsOverride,
     hasCmsOverride,
+    getPendingMedia,
+    savePendingMedia,
+    clearPendingMedia,
     getOrders,
     saveOrders,
     createOrder,
-    updateOrder,
-    deleteOrder,
-    clearDemoOrders,
+    trackOrders,
+    fetchSheetOrders,
+    updateSheetOrder,
+    deleteSheetOrder,
+    updateOrderLocal,
+    deleteOrderLocal,
     exportOrdersCsv,
     downloadFile,
     getAdminSettings,
     saveAdminSettings,
-    getAdminPass,
-    setAdminPass,
-    publishConfigToGitHub
+    publishFileToGitHub,
+    publishConfigToGitHub,
+    fetchReleaseArchive
   };
 })(window);
