@@ -3,632 +3,1056 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lumio — Ambient Smart Lamp &amp; Real-Time Sync Ecosystem</title>
-  <meta name="description" content="Lumio — 360° ambient lighting with uncapped 400+ FPS USB Desktop Screen &amp; Audio Sync, 9 audio-reactive effects, Android companion remote, and 100% offline local privacy. Engineered by TSR." />
+  <title>Lumio — Ambient Desk Lighting</title>
+  <meta name="description" content="Lumio Ambient Desk Lamp — 100% offline screen & audio sync desk lighting. Order in Bangladesh and download the Sealed Offline Edition (v2.off)." />
   <link rel="icon" type="image/png" href="assets/favicon.png" />
   <style>
     :root {
-      --bg: #050608;
-      --bg-elev: #0A0D12;
-      --card: rgba(255, 255, 255, 0.04);
-      --card-hi: rgba(255, 255, 255, 0.07);
-      --border: rgba(255, 255, 255, 0.10);
-      --border-hi: rgba(255, 255, 255, 0.24);
-      --text: #F7F8FC;
-      --sub: rgba(232, 236, 248, 0.64);
-      --accent: #FFBC6B;
-      --accent-rgb: 255, 188, 107;
-      --emerald: #34D399;
-      --emerald-rgb: 52, 211, 153;
-      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, system-ui, sans-serif;
+      --bg: #FFFFFF;
+      --surface: #F6F6F4;
+      --surface-alt: #EFEFEB;
+      --border: #E4E4DF;
+      --border-strong: #C9C9C2;
+      --text: #111111;
+      --muted: #5C5C58;
+      --subtle: #8A8A84;
+      --btn: #111111;
+      --btn-hover: #2C2C2A;
+      --btn-text: #FFFFFF;
+      --ok-bg: #ECFDF3;
+      --ok-text: #067647;
+      --ok-border: #ABEFC6;
+      --warn-bg: #FFFAEB;
+      --warn-text: #B54708;
+      --warn-border: #FEDF89;
+      --err-text: #B42318;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; background: var(--bg); color: var(--text); font-family: var(--font); -webkit-font-smoothing: antialiased; }
-    body { margin: 0; overflow-x: hidden; background: var(--bg); }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
     a { color: inherit; text-decoration: none; }
-    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+    button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+    img { display: block; max-width: 100%; }
 
-    /* Ambient top-level glow + subtle architectural grid (Razer Aether inspired) */
-    .page-glow {
-      position: fixed; inset: 0; pointer-events: none; z-index: 0;
-      background:
-        radial-gradient(65% 42% at 50% 0%, rgba(var(--accent-rgb), 0.13) 0%, transparent 72%),
-        radial-gradient(42% 36% at 88% 22%, rgba(var(--emerald-rgb), 0.07) 0%, transparent 70%),
-        linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
-      background-size: auto, auto, 56px 56px, 56px 56px;
-      transition: background 600ms ease;
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    .hidden { display: none !important; }
+
+    /* Announcement Bar */
+    .announcement {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      padding: 8px 16px;
+      font-size: 12.5px;
+      color: var(--muted);
     }
 
-    .wrap { position: relative; z-index: 2; max-width: 1180px; margin: 0 auto; padding: 0 24px; }
-
-    /* Sticky Glass Navbar */
+    /* Sticky Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      height: 64px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+    }
+    .brand img { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--border); }
     .nav {
-      position: sticky; top: 0; z-index: 50;
-      backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%);
-      background: rgba(5, 6, 8, 0.78); border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 13.5px;
+      color: var(--muted);
     }
-    .nav-inner {
-      max-width: 1180px; margin: 0 auto; padding: 12px 24px;
-      display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    }
-    .brand { display: flex; align-items: center; gap: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; font-size: 15px; }
-    .brand img { width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--border-hi); }
-    .nav-links { display: flex; align-items: center; gap: 24px; font-size: 12.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sub); }
-    .nav-links a:hover { color: var(--text); }
-    .cta-pill {
-      padding: 9px 18px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
-      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.25), rgba(var(--emerald-rgb), 0.18));
-      border: 1px solid rgba(var(--accent-rgb), 0.55); color: #fff;
-      box-shadow: 0 0 24px rgba(var(--accent-rgb), 0.22); transition: transform 160ms ease, box-shadow 200ms ease;
-    }
-    .cta-pill:hover { transform: translateY(-1px); box-shadow: 0 0 32px rgba(var(--accent-rgb), 0.42); }
+    .nav a:hover, .nav button:hover { color: var(--text); }
+    .nav button { background: none; border: none; padding: 0; cursor: pointer; color: inherit; font-size: inherit; }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
 
-    /* Hero */
-    .hero { padding: 72px 0 44px; text-align: center; }
-    .ver-pill {
-      display: inline-flex; align-items: center; gap: 8px; padding: 6px 15px; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(var(--emerald-rgb), 0.35);
-      font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #DDFDF0;
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 150ms ease, border-color 150ms ease, opacity 150ms ease;
     }
-    .ver-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--emerald); box-shadow: 0 0 12px var(--emerald); }
-    .hero h1 {
-      margin: 22px auto 14px; max-width: 920px;
-      font-size: clamp(2.5rem, 5.8vw, 4.6rem); font-weight: 800; line-height: 1.01;
-      letter-spacing: -0.03em; text-transform: uppercase;
-      background: linear-gradient(180deg, #FFFFFF 30%, rgba(255, 255, 255, 0.54) 100%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    .btn-primary { background: var(--btn); color: var(--btn-text); }
+    .btn-primary:hover { background: var(--btn-hover); }
+    .btn-secondary { background: var(--bg); color: var(--text); border-color: var(--border-strong); }
+    .btn-secondary:hover { background: var(--surface); }
+    .btn-sm { padding: 7px 14px; font-size: 13px; }
+    .btn-copy {
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--bg);
+      cursor: pointer;
     }
-    .hero p { max-width: 680px; margin: 0 auto 28px; font-size: 16.5px; line-height: 1.62; color: var(--sub); }
-    .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 18px; }
-    .btn-primary {
-      display: inline-flex; align-items: center; gap: 10px; padding: 13px 26px; border-radius: 12px;
-      font-size: 13px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
-      background: var(--accent); color: #050608;
-      box-shadow: 0 10px 30px rgba(var(--accent-rgb), 0.28); transition: transform 160ms ease, filter 160ms ease;
-    }
-    .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.06); }
-    .btn-secondary {
-      display: inline-flex; align-items: center; gap: 10px; padding: 13px 24px; border-radius: 12px;
-      font-size: 13px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
-      background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border-hi); color: var(--text);
-      transition: background 160ms ease, transform 160ms ease;
-    }
-    .btn-secondary:hover { background: rgba(255, 255, 255, 0.12); transform: translateY(-2px); }
+    .btn-copy:hover { background: var(--surface-alt); }
+    .btn-full { width: 100%; }
 
-    /* Live version strip */
-    .ver-strip {
-      display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 40px;
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
     }
-    .ver-chip {
-      display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.035); border: 1px solid var(--border);
-      font-size: 11px; font-weight: 600; letter-spacing: 0.05em; color: var(--sub);
-    }
-    .ver-chip strong { color: var(--text); font-weight: 700; }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
 
-    .hero-media {
-      position: relative; border-radius: 26px; overflow: hidden;
-      border: 1px solid var(--border-hi); background: #07080D;
-      box-shadow: 0 34px 86px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(var(--accent-rgb), 0.08);
+    /* Hero / Product Buy Box */
+    .hero { padding: 48px 0 64px; border-bottom: 1px solid var(--border); }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 48px;
+      align-items: start;
     }
-    .hero-media::after {
-      content: ""; position: absolute; inset: 0; pointer-events: none;
-      background: linear-gradient(180deg, transparent 62%, rgba(5, 6, 8, 0.52) 100%);
+    .gallery-main {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      aspect-ratio: 4 / 3;
     }
-    .hero-media img { width: 100%; display: block; aspect-ratio: 16 / 9; object-fit: cover; }
+    .gallery-main img { width: 100%; height: 100%; object-fit: cover; }
+    .gallery-thumbs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .thumb {
+      padding: 0;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      background: var(--surface);
+      aspect-ratio: 4 / 3;
+    }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .thumb.active { border-color: var(--text); }
+
+    .eyebrow {
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--subtle);
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(2rem, 3.6vw, 2.75rem);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      font-weight: 700;
+    }
+    .hero-sub { margin: 0 0 22px; color: var(--muted); font-size: 15.5px; line-height: 1.6; }
+
+    .pkg-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+    .pkg-card {
+      text-align: left;
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+    .pkg-card:hover { background: var(--surface); }
+    .pkg-card.active { border-color: var(--text); background: var(--surface); }
+    .pkg-title { font-weight: 600; font-size: 14.5px; }
+    .pkg-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .pkg-price { text-align: right; white-space: nowrap; }
+    .pkg-price strong { font-size: 16px; font-weight: 700; }
+    .pkg-compare { font-size: 12px; color: var(--subtle); text-decoration: line-through; display: block; }
+
+    .hero-cta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 22px; }
+    .highlights {
+      margin: 0;
+      padding: 16px 0 0;
+      list-style: none;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .highlights li { display: flex; align-items: flex-start; gap: 9px; }
+    .highlights li::before {
+      content: "✓";
+      color: var(--text);
+      font-weight: 700;
+      font-size: 12.5px;
+      margin-top: 1px;
+    }
 
     /* Sections */
-    .section { padding: 84px 0; }
-    .eyebrow { font-size: 11.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
-    .sec-title { font-size: clamp(1.8rem, 3.6vw, 2.85rem); font-weight: 800; letter-spacing: -0.025em; text-transform: uppercase; margin: 0 0 14px; }
-    .sec-sub { max-width: 680px; font-size: 15.5px; line-height: 1.65; color: var(--sub); margin: 0 0 34px; }
+    .section { padding: 64px 0; border-bottom: 1px solid var(--border); }
+    .section-muted { background: var(--surface); }
+    .section-head { margin-bottom: 32px; max-width: 680px; }
+    .section-head h2 {
+      margin: 0 0 8px;
+      font-size: clamp(1.5rem, 2.5vw, 2rem);
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+    .section-head p { margin: 0; color: var(--muted); }
 
-    /* Metric strip */
-    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 26px; }
-    .metric-card {
-      padding: 24px 20px; border-radius: 18px; background: var(--card); border: 1px solid var(--border);
-      text-align: center; transition: border-color 200ms ease, background 200ms ease;
+    /* Included & Specs */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
     }
-    .metric-card:hover { border-color: rgba(var(--accent-rgb), 0.42); background: var(--card-hi); }
-    .metric-val { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; color: #fff; }
-    .metric-lbl { font-size: 11.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sub); margin-top: 6px; }
+    .spec-table { width: 100%; border-collapse: collapse; }
+    .spec-table tr { border-bottom: 1px solid var(--border); }
+    .spec-table tr:last-child { border-bottom: none; }
+    .spec-table th, .spec-table td {
+      padding: 13px 8px;
+      text-align: left;
+      font-size: 14px;
+      vertical-align: top;
+    }
+    .spec-table th { width: 38%; font-weight: 500; color: var(--muted); }
+    .spec-table td { font-weight: 500; color: var(--text); }
 
-    /* Interactive Chroma / Mood Stage */
-    .stage-wrap {
-      position: relative; border-radius: 26px; padding: 22px;
-      background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-hi);
-      overflow: hidden;
+    /* Order Form */
+    .order-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 32px; align-items: start; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field-full { grid-column: 1 / -1; }
+    .field label { font-size: 13px; font-weight: 500; color: var(--text); }
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 140ms ease;
     }
-    .stage-aura {
-      position: absolute; inset: -30%; pointer-events: none; filter: blur(92px); opacity: 0.6;
-      transition: background 500ms ease;
-    }
-    .stage-img { position: relative; z-index: 2; width: 100%; border-radius: 18px; display: block; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid var(--border); }
-    .mood-bar { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 20px; }
-    .mood-pill {
-      display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border); font-size: 12.5px; font-weight: 600;
-      transition: all 200ms ease;
-    }
-    .mood-pill:hover { background: rgba(255, 255, 255, 0.11); }
-    .mood-pill.active { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.48); transform: translateY(-1px); }
-    .mood-dot { width: 10px; height: 10px; border-radius: 999px; }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--text); }
+    .textarea { resize: vertical; min-height: 76px; }
 
-    /* Ecosystem Split */
-    .split { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 36px; align-items: center; }
-    .split-img { width: 100%; border-radius: 22px; border: 1px solid var(--border-hi); display: block; aspect-ratio: 16 / 10; object-fit: cover; box-shadow: 0 24px 60px rgba(0,0,0,0.55); }
-    .feat-list { display: flex; flex-direction: column; gap: 14px; }
-    .feat-item {
-      padding: 17px 19px; border-radius: 16px; background: var(--card); border: 1px solid var(--border);
-      transition: border-color 200ms ease, transform 200ms ease;
+    .pay-methods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .pay-tab {
+      padding: 10px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: center;
     }
-    .feat-item:hover { border-color: rgba(var(--accent-rgb), 0.35); transform: translateX(3px); }
-    .feat-item h4 { margin: 0 0 5px; font-size: 14.5px; font-weight: 700; letter-spacing: 0.01em; }
-    .feat-item p { margin: 0; font-size: 13px; line-height: 1.54; color: var(--sub); }
+    .pay-tab.active { background: var(--text); color: var(--bg); border-color: var(--text); }
 
-    /* FX Pills Grid */
-    .fx-strip { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 26px; }
-    .fx-pill {
-      padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
-      background: rgba(255, 255, 255, 0.045); border: 1px solid var(--border); color: var(--text);
+    .pay-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      font-size: 13.5px;
     }
+    .pay-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .pay-row:last-of-type { border-bottom: none; }
+    .pay-label { color: var(--muted); font-size: 13px; }
+    .pay-val { font-weight: 600; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; display: flex; align-items: center; gap: 8px; }
 
-    /* Downloads & QR */
-    .dl-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      font-size: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0 6px;
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .form-err { color: var(--err-text); font-size: 13px; margin: 8px 0 0; }
+
+    /* Downloads */
+    .dl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 24px; }
     .dl-card {
-      padding: 26px; border-radius: 22px; background: var(--card); border: 1px solid var(--border);
-      display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
-      transition: border-color 200ms ease, transform 200ms ease, background 200ms ease;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
     }
-    .dl-card:hover { border-color: rgba(var(--accent-rgb), 0.45); background: var(--card-hi); transform: translateY(-3px); }
-    .dl-badge {
-      display: inline-block; padding: 4px 10px; border-radius: 999px;
-      font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
-      background: rgba(var(--accent-rgb), 0.16); color: var(--accent); width: fit-content;
+    .dl-card h3 { margin: 8px 0 6px; font-size: 17px; }
+    .dl-card p { margin: 0; font-size: 13.5px; color: var(--muted); }
+    .qr-panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
     }
-    .dl-card h3 { margin: 10px 0 6px; font-size: 19px; font-weight: 700; }
-    .dl-card p { margin: 0; font-size: 13px; line-height: 1.56; color: var(--sub); }
-    .sub-bar {
-      margin-top: 18px; padding: 18px 24px; border-radius: 20px; background: var(--card); border: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+    .qr-panel img {
+      width: 176px;
+      height: 176px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 8px;
+      background: #FFFFFF;
+      image-rendering: pixelated;
     }
-    .qr-box {
-      margin-top: 18px; padding: 20px 24px; border-radius: 22px; background: var(--card); border: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
-    }
-    .qr-img { width: 200px; height: 200px; border-radius: 18px; background: #fff; padding: 10px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45); flex-shrink: 0; }
 
-    /* Specs & FAQ */
-    .specs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    .spec-row {
-      padding: 16px 20px; border-radius: 14px; background: var(--card); border: 1px solid var(--border);
-      display: flex; justify-content: space-between; gap: 16px; font-size: 13.5px;
+    /* FAQ */
+    .faq-list { border-top: 1px solid var(--border); max-width: 820px; }
+    .faq-item { border-bottom: 1px solid var(--border); }
+    .faq-q {
+      width: 100%;
+      padding: 18px 0;
+      background: none;
+      border: none;
+      text-align: left;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
     }
-    .spec-k { color: var(--sub); }
-    .spec-v { font-weight: 600; text-align: right; }
+    .faq-a { padding: 0 0 18px; color: var(--muted); font-size: 14px; line-height: 1.65; }
 
-    .faq-list { display: flex; flex-direction: column; gap: 10px; }
-    .faq-item { border-radius: 16px; background: var(--card); border: 1px solid var(--border); overflow: hidden; }
-    .faq-q { width: 100%; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; font-size: 14.5px; font-weight: 600; text-align: left; }
-    .faq-a { padding: 0 20px 18px; font-size: 13.5px; line-height: 1.62; color: var(--sub); display: none; }
-    .faq-item.open .faq-a { display: block; }
+    /* Footer */
+    footer { padding: 36px 0; font-size: 13px; color: var(--muted); }
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .footer-links { display: flex; gap: 18px; }
+    .footer-links a:hover { color: var(--text); text-decoration: underline; }
 
-    /* Reveal animation */
-    .reveal { opacity: 0; transform: translateY(22px); transition: opacity 620ms ease, transform 620ms ease; }
-    .reveal.in { opacity: 1; transform: translateY(0); }
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(17, 17, 17, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.14);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .modal-head h3 { margin: 0; font-size: 18px; }
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      font-size: 18px;
+      line-height: 1;
+    }
 
-    footer { padding: 40px 0 56px; border-top: 1px solid var(--border); text-align: center; font-size: 12.5px; color: var(--sub); }
+    .progress-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 16px 0; }
+    .step-box {
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      text-align: center;
+      color: var(--subtle);
+      background: var(--surface);
+    }
+    .step-box.done { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
 
     @media (max-width: 900px) {
-      .nav-links { display: none; }
-      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .split { grid-template-columns: 1fr; }
-      .dl-grid { grid-template-columns: 1fr; }
-      .specs-grid { grid-template-columns: 1fr; }
+      .hero-grid, .two-col, .order-grid, .dl-grid { grid-template-columns: 1fr; }
+      .nav { display: none; }
+      .qr-panel { flex-direction: column; text-align: center; }
+      .form-grid { grid-template-columns: 1fr; }
+      .pay-methods { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <div id="pageGlow" class="page-glow"></div>
+  <div id="announcementBar" class="announcement">Now accepting orders across Bangladesh · Sealed Offline Edition (v2.off) included</div>
 
-  <header class="nav">
-    <div class="nav-inner">
+  <header class="header">
+    <div class="container header-inner">
       <a href="#top" class="brand">
         <img src="assets/logo.png" alt="Lumio" />
-        <span>Lumio</span>
+        <span id="brandName">Lumio</span>
       </a>
-      <nav class="nav-links">
-        <a href="#overview">Overview</a>
-        <a href="#sync">Live Sync</a>
-        <a href="#ecosystem">Ecosystem</a>
-        <a href="#downloads">Downloads</a>
+      <nav class="nav">
+        <a href="#overview">Product</a>
         <a href="#specs">Specs</a>
+        <a href="#order">Order</a>
+        <a href="#downloads">Downloads</a>
         <a href="#faq">FAQ</a>
+        <button id="openTrackBtn" type="button">Track Order</button>
       </nav>
-      <a href="#downloads" class="cta-pill">Download</a>
+      <div class="header-actions">
+        <a href="#downloads" class="btn btn-secondary btn-sm">Download v2.off</a>
+        <a href="#order" class="btn btn-primary btn-sm">Order Now</a>
+      </div>
     </div>
   </header>
 
-  <main id="top" class="wrap">
-    <!-- 1. HERO -->
-    <section class="hero reveal in">
-      <div class="ver-pill">
-        <span class="ver-dot"></span>
-        <span id="liveVerBadge">Latest Release · v2.4.1.1</span>
-      </div>
-      <h1>Illuminate Every Moment</h1>
-      <p>
-        Precision-engineered 360° ambient lighting with uncapped 400+ FPS USB &amp; Wi-Fi Desktop Sync,
-        9 audio-reactive effects with 3-band color mixing, and 100% offline local privacy.
-      </p>
-      <div class="hero-actions">
-        <a id="heroWinBtn" href="https://github.com/tsid001/lumio-releases/releases/latest/download/LumioSync-Setup.exe" class="btn-primary">Download for Windows</a>
-        <a id="heroApkBtn" href="https://github.com/tsid001/lumio-releases/releases/latest/download/LumioSync-Android.apk" class="btn-secondary">Download Android APK</a>
-      </div>
-      <div class="ver-strip">
-        <span class="ver-chip">Firmware <strong id="fwVerBadge">v2.4.1.1</strong></span>
-        <span class="ver-chip">Windows Sync <strong id="winVerBadge">v2.4.1.1</strong></span>
-        <span class="ver-chip">Android App <strong id="apkVerBadge">v2.4.1.1</strong></span>
-      </div>
-      <!-- Replace docs/assets/alt-hero.png with your real hero photo anytime -->
-      <div class="hero-media">
-        <img src="assets/alt-hero.png" alt="Lumio Ambient Smart Lamp" />
-      </div>
-    </section>
-
-    <!-- 2. 360° OMNIDIRECTIONAL GLOW -->
-    <section id="overview" class="section reveal">
-      <div class="eyebrow">360° Omnidirectional Optics</div>
-      <h2 class="sec-title">Zero Lag. Zero Hotspots.</h2>
-      <p class="sec-sub">
-        Driven by double-buffered hardware DMA for silky 400+ FPS response over native USB and low-latency Wi-Fi —
-        delivering true circadian whites from 2000K candlelight to 6500K daylight with whisper-quiet local control.
-      </p>
-      <!-- Replace docs/assets/alt-omni.png with your real close-up diffusion photo anytime -->
-      <div class="hero-media">
-        <img src="assets/alt-omni.png" alt="Lumio 360-degree omnidirectional ambient glow" />
-      </div>
-      <div class="metrics">
-        <div class="metric-card"><div class="metric-val">400+ FPS</div><div class="metric-lbl">Uncapped USB DMA</div></div>
-        <div class="metric-card"><div class="metric-val">2000K–6500K</div><div class="metric-lbl">True White Spectrum</div></div>
-        <div class="metric-card"><div class="metric-val">9 Audio FX</div><div class="metric-lbl">3-Band Color Mixing</div></div>
-        <div class="metric-card"><div class="metric-val">100%</div><div class="metric-lbl">Offline Local Privacy</div></div>
-      </div>
-    </section>
-
-    <!-- 3. INTERACTIVE LIGHTING & CHROMA SYNC STAGE -->
-    <section id="sync" class="section reveal">
-      <div class="eyebrow">Real-Time Reactive Engine</div>
-      <h2 class="sec-title">Sync With Your Screen &amp; Sound</h2>
-      <p class="sec-sub">
-        Switch to Gaming or Audio mode on desktop and connect over USB for instant, frame-accurate immersion.
-        Tap a mood below to preview Lumio's reactive ambient stage.
-      </p>
-      <div class="stage-wrap">
-        <div id="stageAura" class="stage-aura" style="background: radial-gradient(circle, rgba(255,188,107,0.48) 0%, transparent 68%);"></div>
-        <!-- Replace docs/assets/alt-sync.png with your real gaming/cinema desk sync photo anytime -->
-        <img src="assets/alt-sync.png" alt="Lumio Desk Screen Sync Setup" class="stage-img" />
-        <div id="moodBar" class="mood-bar"></div>
-      </div>
-      <div class="fx-strip" aria-label="Included Audio Visualizer Effects">
-        <span class="fx-pill">Upward Surge</span>
-        <span class="fx-pill">Liquid Fountain</span>
-        <span class="fx-pill">Classic VU</span>
-        <span class="fx-pill">Bass Shockwave</span>
-        <span class="fx-pill">Center Bloom</span>
-        <span class="fx-pill">Helical</span>
-        <span class="fx-pill">Aurora</span>
-        <span class="fx-pill">Orbital Ring</span>
-        <span class="fx-pill">Breathing Halo</span>
-      </div>
-    </section>
-
-    <!-- 4. UNIFIED DESKTOP + ANDROID ECOSYSTEM -->
-    <section id="ecosystem" class="section reveal">
-      <div class="eyebrow">Unified Ecosystem</div>
-      <h2 class="sec-title">One Lamp. Desktop &amp; Mobile Harmony.</h2>
-      <p class="sec-sub">
-        Instant Bluetooth Quick Connect, auto-detected USB streaming, smart PC/Android handoff, and wireless in-app firmware upgrades — all with zero cloud accounts.
-      </p>
-      <div class="split">
-        <!-- Replace docs/assets/alt-apps.png with your real app ecosystem photo anytime -->
-        <img src="assets/alt-apps.png" alt="Lumio Desktop and Android Apps" class="split-img" />
-        <div class="feat-list">
-          <div class="feat-item">
-            <h4>Uncapped Desktop Sync (USB &amp; Wi-Fi)</h4>
-            <p>Gaming, Cinema, Ambient, and Audio modes with native 2 Mbps USB auto-connect and low-latency Wi-Fi switching, plus spatial placement under 2% CPU.</p>
-          </div>
-          <div class="feat-item">
-            <h4>9 Tuned Audio FX &amp; 3-Band Mixing</h4>
-            <p>Independently color Bass, Mid, and Treble bands, apply Aura color profiles, save custom presets, and tune speed, attack, release, and linked brightness.</p>
-          </div>
-          <div class="feat-item">
-            <h4>Clean Android Companion &amp; Sync Remote</h4>
-            <p>White spectrum, Aura wheel with custom swatches, Animated Modes, Daily Circadian Schedule, and remote PC Sync controls — zero phone microphone capture.</p>
-          </div>
-          <div class="feat-item">
-            <h4>Instant Bluetooth &amp; In-App Upgrades</h4>
-            <p>Scan, Ping to verify, and pair in one tap. Live offline detection greys out controls cleanly, and Settings → System updates both firmware and apps.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. DOWNLOADS + QR -->
-    <section id="downloads" class="section reveal">
-      <div class="eyebrow">Official Releases</div>
-      <h2 class="sec-title">Download Lumio <span id="dlVerTitle">v2.4.1.1</span></h2>
-      <p class="sec-sub">
-        Version labels and download links update automatically to track the latest verified build for Firmware, Windows, and Android.
-      </p>
-
-      <div class="dl-grid">
-        <div class="dl-card">
-          <div>
-            <span class="dl-badge" id="winSetupVer">Windows · v2.4.1.1</span>
-            <h3>Windows Installer</h3>
-            <p>Full Lumio Sync suite with USB auto-connect, 9 audio-reactive effects, system tray, global hotkeys, and optional startup launch.</p>
-          </div>
-          <a id="dlWinSetup" href="https://github.com/tsid001/lumio-releases/releases/latest/download/LumioSync-Setup.exe" class="btn-primary" style="justify-content: center;">Download Setup.exe</a>
-        </div>
-
-        <div class="dl-card">
-          <div>
-            <span class="dl-badge" id="winPortVer">Portable · v2.4.1.1</span>
-            <h3>Windows Portable</h3>
-            <p>Zero-install single executable for instant plug-and-play USB or Wi-Fi screen &amp; audio sync on any Windows 10/11 PC.</p>
-          </div>
-          <a id="dlWinPortable" href="https://github.com/tsid001/lumio-releases/releases/latest/download/LumioSync-Portable.exe" class="btn-secondary" style="justify-content: center;">Download Portable.exe</a>
-        </div>
-
-        <div class="dl-card">
-          <div>
-            <span class="dl-badge" id="apkVer">Android · v2.4.1.1</span>
-            <h3>Android App (APK)</h3>
-            <p>Native Liquid Glass controller with Bluetooth Quick Connect, Aura swatches, Daily Schedule, and PC Sync Remote.</p>
-          </div>
-          <a id="dlApk" href="https://github.com/tsid001/lumio-releases/releases/latest/download/LumioSync-Android.apk" class="btn-secondary" style="justify-content: center;">Download .APK</a>
-        </div>
-      </div>
-
-      <div class="sub-bar" style="flex-direction: column; align-items: stretch; gap: 14px; border-color: rgba(52,211,153,0.32);">
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
-          <div>
-            <span class="dl-badge" style="background: rgba(52,211,153,0.14); color: #34D399; border-color: rgba(52,211,153,0.4);">Sealed Offline · v2.off</span>
-            <div style="font-size: 16.5px; font-weight: 700; margin-top: 8px;">Lumio Offline Edition (v2.off)</div>
-            <div style="font-size: 13px; color: var(--sub); margin-top: 3px;">Direct USB plug-and-play onboarding with automatic USB + Wi-Fi pairing (or USB-Only mode), flicker-free 120 Hz solid &amp; 200 Hz Gaming/Audio USB sync, single-stream device lock, Spatial Placement in Settings, full USB + Wi-Fi unpair, zero OTA checks, and hardware-bound device verification.</div>
-          </div>
-        </div>
-        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-          <a href="https://github.com/tsid001/lumio-releases/releases/download/v2.off/LumioSync-v2.off-Setup.exe" class="btn-primary">Setup.exe (v2.off)</a>
-          <a href="https://github.com/tsid001/lumio-releases/releases/download/v2.off/LumioSync-v2.off-Portable.exe" class="btn-secondary">Portable.exe (v2.off)</a>
-          <a href="https://github.com/tsid001/lumio-releases/releases/download/v2.off/LumioSync-v2.off-Android.apk" class="btn-secondary">Android .APK (v2.off)</a>
-        </div>
-      </div>
-
-      <div class="qr-box">
+  <main id="top">
+    <!-- Hero / Buy Box -->
+    <section id="overview" class="hero">
+      <div class="container hero-grid">
         <div>
-          <div class="eyebrow" style="margin-bottom: 4px;">Direct Mobile Install</div>
-          <div style="font-size: 17px; font-weight: 700;">Scan to Download on Android</div>
-          <div style="font-size: 13px; color: var(--sub); margin-top: 4px;">Point your phone camera at the QR code to download the latest signed Lumio APK directly.</div>
+          <div class="gallery-main">
+            <img id="mainGalleryImg" src="assets/hero-lamp.png" alt="Lumio Ambient Desk Lamp" />
+          </div>
+          <div id="galleryThumbs" class="gallery-thumbs"></div>
         </div>
-        <img src="assets/android-qr.png" alt="Scan to download Lumio Android APK" class="qr-img" />
-      </div>
-    </section>
 
-    <!-- 6. SPECS -->
-    <section id="specs" class="section reveal">
-      <div class="eyebrow">Architecture</div>
-      <h2 class="sec-title">Technical Specifications</h2>
-      <div class="specs-grid">
-        <div class="spec-row"><span class="spec-k">Current Firmware</span><span class="spec-v" id="fwSpecVer">v2.4.1.1</span></div>
-        <div class="spec-row"><span class="spec-k">Lighting Engine</span><span class="spec-v">400+ FPS USB / Low-Latency Wi-Fi DMA</span></div>
-        <div class="spec-row"><span class="spec-k">White Range</span><span class="spec-v">2000K – 6500K Smooth Kelvin</span></div>
-        <div class="spec-row"><span class="spec-k">Audio Visualizer</span><span class="spec-v">Desktop Loopback · 9 FX · 3-Band Mix</span></div>
-        <div class="spec-row"><span class="spec-k">Sync Protocol</span><span class="spec-v">Binary 2 Mbps USB + Auth UDP</span></div>
-        <div class="spec-row"><span class="spec-k">Wireless Pairing</span><span class="spec-v">Bluetooth Low Energy + Local Wi-Fi</span></div>
-        <div class="spec-row"><span class="spec-k">Desktop Support</span><span class="spec-v">Windows 10 / 11 (x64)</span></div>
-        <div class="spec-row"><span class="spec-k">Mobile Support</span><span class="spec-v">Android 8.0+ (API 26–35)</span></div>
-        <div class="spec-row"><span class="spec-k">Telemetry &amp; Cloud</span><span class="spec-v">None · 100% Offline Local</span></div>
-        <div class="spec-row"><span class="spec-k">Updates</span><span class="spec-v">Manual Wireless OTA &amp; Self-Upgrade</span></div>
-      </div>
-    </section>
+        <div>
+          <div id="heroEyebrow" class="eyebrow">Lumio · Ambient Desk Lamp</div>
+          <h1 id="heroTitle">Calm, responsive light for your desk.</h1>
+          <p id="heroSubtitle" class="hero-sub">Real-time screen &amp; audio sync with zero cloud dependency.</p>
 
-    <!-- 7. FAQ -->
-    <section id="faq" class="section reveal">
-      <div class="eyebrow">Support</div>
-      <h2 class="sec-title">Frequently Asked Questions</h2>
-      <div class="faq-list">
-        <div class="faq-item">
-          <button type="button" class="faq-q"><span>Does Lumio send any screen or audio data to the internet?</span><span>+</span></button>
-          <div class="faq-a">Never. Desktop screen sampling and loopback audio analysis run strictly in local RAM on your PC and stream directly over USB or your local Wi-Fi network to your lamp.</div>
-        </div>
-        <div class="faq-item">
-          <button type="button" class="faq-q"><span>Should I use USB or Wi-Fi for Gaming and Audio Sync?</span><span>+</span></button>
-          <div class="faq-a">For everyday control, Wi-Fi works seamlessly. For ultra-fluid 400+ FPS Gaming and Audio modes, connecting via USB delivers zero packet jitter and instant response — Lumio Sync will prompt you automatically when switching modes.</div>
-        </div>
-        <div class="faq-item">
-          <button type="button" class="faq-q"><span>How do Desktop and Android apps coordinate control?</span><span>+</span></button>
-          <div class="faq-a">When paired with your PC, the Android app displays a dedicated Sync tab to toggle and control Desktop Sync modes remotely without requiring phone microphone access. Turning sync off cleanly returns the lamp to standalone mode.</div>
-        </div>
-        <div class="faq-item">
-          <button type="button" class="faq-q"><span>How do I update my lamp firmware or app?</span><span>+</span></button>
-          <div class="faq-a">Open Settings → System in either Lumio Sync (Windows) or Lumio (Android) and tap "Check for Updates". You can upgrade lamp firmware and app binaries independently in one click.</div>
+          <div id="heroPackages" class="pkg-list"></div>
+
+          <div class="hero-cta-row">
+            <a href="#order" class="btn btn-primary">Order in Bangladesh</a>
+            <a href="#downloads" class="btn btn-secondary">Download Offline App</a>
+          </div>
+
+          <ul id="heroHighlights" class="highlights"></ul>
         </div>
       </div>
     </section>
 
-    <footer>
-      Lumio Smart Lighting Ecosystem · Engineered by TSR · 100% Offline Local Control
-    </footer>
+    <!-- Specs -->
+    <section id="specs" class="section section-muted">
+      <div class="container two-col">
+        <div>
+          <div class="section-head" style="margin-bottom: 18px;">
+            <div class="eyebrow">Specifications</div>
+            <h2>Built for daily reliability.</h2>
+            <p>Every Lumio unit ships with the Sealed Offline Edition (v2.off) software suite — private, responsive, and free of subscriptions or cloud accounts.</p>
+          </div>
+          <div class="card">
+            <div style="font-weight: 600; font-size: 14.5px; margin-bottom: 10px;">What's in the box</div>
+            <ul id="includedList" class="highlights" style="border-top: none; padding-top: 0;"></ul>
+          </div>
+        </div>
+        <div class="card" style="padding: 8px 22px;">
+          <table id="specsTable" class="spec-table"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bangladesh Order & Checkout -->
+    <section id="order" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">Direct Order · Bangladesh</div>
+          <h2>Order your Lumio desk setup.</h2>
+          <p>Demo order &amp; delivery workflow for Bangladesh. Complete your payment using the details below and submit your reference or TrxID to confirm.</p>
+        </div>
+
+        <form id="orderForm" class="order-grid" novalidate>
+          <div class="card">
+            <div style="font-weight: 600; font-size: 16px; margin-bottom: 16px;">1. Delivery Information</div>
+            <div class="form-grid">
+              <div class="field field-full">
+                <label for="orderProduct">Package</label>
+                <select id="orderProduct" class="select"></select>
+              </div>
+              <div class="field">
+                <label for="orderQty">Quantity</label>
+                <input id="orderQty" type="number" min="1" max="10" value="1" class="input" />
+              </div>
+              <div class="field">
+                <label for="orderZone">Delivery Area</label>
+                <select id="orderZone" class="select"></select>
+              </div>
+              <div class="field">
+                <label for="custName">Full Name *</label>
+                <input id="custName" type="text" class="input" placeholder="e.g. Tanvir Ahmed" required />
+              </div>
+              <div class="field">
+                <label for="custPhone">Mobile Number (Bangladesh) *</label>
+                <input id="custPhone" type="tel" class="input" placeholder="01XXXXXXXXX" required />
+              </div>
+              <div class="field">
+                <label for="custDistrict">District *</label>
+                <select id="custDistrict" class="select"></select>
+              </div>
+              <div class="field">
+                <label for="custNote">Delivery Note (optional)</label>
+                <input id="custNote" type="text" class="input" placeholder="Floor, landmark, preferred time" />
+              </div>
+              <div class="field field-full">
+                <label for="custAddress">Full Delivery Address *</label>
+                <textarea id="custAddress" class="textarea" placeholder="House / Flat, Road, Area / Thana" required></textarea>
+              </div>
+            </div>
+
+            <div style="font-weight: 600; font-size: 16px; margin: 26px 0 12px;">2. Payment Method &amp; Details</div>
+            <div class="pay-methods" id="payMethods">
+              <button type="button" class="pay-tab active" data-method="bkash">bKash</button>
+              <button type="button" class="pay-tab" data-method="bank">AB Bank Transfer</button>
+              <button type="button" class="pay-tab" data-method="cod">Cash on Delivery</button>
+            </div>
+
+            <div class="pay-box">
+              <div class="pay-row">
+                <span class="pay-label">Account Name</span>
+                <span class="pay-val"><span id="payAccName">Efazul Islam</span></span>
+              </div>
+              <div class="pay-row">
+                <span class="pay-label">Account No</span>
+                <span class="pay-val">
+                  <span id="payAccNo">4018 26644 3300</span>
+                  <button type="button" class="btn-copy" data-copy-target="payAccNo">Copy</button>
+                </span>
+              </div>
+              <div class="pay-row">
+                <span class="pay-label">Branch</span>
+                <span class="pay-val" id="payBranch" style="font-family: inherit; text-align: right;">AB Bank, Board Bazar, Gazipur</span>
+              </div>
+              <div class="pay-row">
+                <span class="pay-label">bKash</span>
+                <span class="pay-val">
+                  <span id="payBkash">+8801998532970</span>
+                  <button type="button" class="btn-copy" data-copy-target="payBkash">Copy</button>
+                </span>
+              </div>
+              <div class="pay-row">
+                <span class="pay-label">Reference</span>
+                <span class="pay-val">
+                  <span id="payRef">Lumio_Desk</span>
+                  <button type="button" class="btn-copy" data-copy-target="payRef">Copy</button>
+                </span>
+              </div>
+              <div id="payNote" style="margin-top: 10px; font-size: 12.5px; color: var(--muted);"></div>
+            </div>
+
+            <div class="form-grid" id="payProofFields">
+              <div class="field">
+                <label for="senderNumber">Sender Number / Account</label>
+                <input id="senderNumber" type="text" class="input" placeholder="e.g. 017XXXXXXXX" />
+              </div>
+              <div class="field">
+                <label for="trxId">Transaction ID (TrxID)</label>
+                <input id="trxId" type="text" class="input" placeholder="e.g. BK9X4M2P7Q" />
+              </div>
+            </div>
+          </div>
+
+          <aside class="card" style="position: sticky; top: 88px;">
+            <div style="font-weight: 600; font-size: 16px; margin-bottom: 14px;">Order Summary</div>
+            <div class="summary-row">
+              <span id="sumItemLabel">Lumio Ambient Desk Lamp × 1</span>
+              <span id="sumSubtotal" style="font-weight: 600;">৳4,490</span>
+            </div>
+            <div class="summary-row">
+              <span id="sumZoneLabel">Inside Dhaka City</span>
+              <span id="sumDelivery">৳80</span>
+            </div>
+            <div class="summary-row">
+              <span style="color: var(--muted);">Estimated Delivery</span>
+              <span id="sumEta" style="color: var(--muted);">24–48 hrs</span>
+            </div>
+            <div class="summary-total">
+              <span>Total Payable</span>
+              <span id="sumTotal">৳4,570</span>
+            </div>
+            <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 16px;">
+              Demo order portal: submitted orders are stored for order &amp; delivery management in the <a href="admin.html" style="text-decoration: underline;">Admin Portal</a>.
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Place Order</button>
+            <div id="orderErr" class="form-err hidden"></div>
+          </aside>
+        </form>
+      </div>
+    </section>
+
+    <!-- Offline Downloads ONLY -->
+    <section id="downloads" class="section section-muted">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow" id="dlEditionLabel">Sealed Offline Edition · v2.off</div>
+          <h2>Download Lumio Offline Apps</h2>
+          <p id="dlReleaseNote">Offline-only desktop and Android companion apps with zero OTA checks and hardware-bound verification.</p>
+        </div>
+
+        <div class="dl-grid">
+          <div class="dl-card">
+            <div>
+              <span class="badge badge-ok" id="dlWinSetupBadge">Windows · v2.off Offline</span>
+              <h3>Windows Installer</h3>
+              <p>Recommended setup for Windows 10/11 (x64) with single-instance focus lock, USB auto-connect, global hotkeys, and system tray.</p>
+            </div>
+            <a id="dlWinSetup" href="https://github.com/tsid001/lumio-releases/releases/download/v2.off/LumioSync-v2.off-Setup.exe" class="btn btn-primary btn-full">Download Setup.exe</a>
+          </div>
+
+          <div class="dl-card">
+            <div>
+              <span class="badge" id="dlWinPortBadge">Portable · v2.off Offline</span>
+              <h3>Windows Portable</h3>
+              <p>Single zero-install executable for instant plug-and-play USB or local Wi-Fi screen and audio sync on any Windows PC.</p>
+            </div>
+            <a id="dlWinPortable" href="https://github.com/tsid001/lumio-releases/releases/download/v2.off/LumioSync-v2.off-Portable.exe" class="btn btn-secondary btn-full">Download Portable.exe</a>
+          </div>
+
+          <div class="dl-card">
+            <div>
+              <span class="badge" id="dlApkBadge">Android · v2.off Offline</span>
+              <h3>Android App (APK)</h3>
+              <p>Companion controller with Bluetooth setup, white/color tuning, Aura scenes, schedule control, and WORD1-WORD2 group pairing.</p>
+            </div>
+            <a id="dlApk" href="https://github.com/tsid001/lumio-releases/releases/download/v2.off/LumioSync-v2.off-Android.apk" class="btn btn-secondary btn-full">Download .APK</a>
+          </div>
+        </div>
+
+        <div class="qr-panel">
+          <div>
+            <div class="eyebrow" style="margin-bottom: 6px;">Mobile Install</div>
+            <h3 style="margin: 0 0 6px; font-size: 19px;">Scan to install on Android</h3>
+            <p style="margin: 0; color: var(--muted); font-size: 14px; max-width: 440px;">Point your phone camera at this QR code to download the signed Lumio Offline Edition (v2.off) APK directly.</p>
+          </div>
+          <img id="dlQrImg" src="assets/android-qr.png" alt="Scan to download Lumio v2.off Android APK" />
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">Support</div>
+          <h2>Frequently Asked Questions</h2>
+        </div>
+        <div id="faqList" class="faq-list"></div>
+      </div>
+    </section>
   </main>
 
+  <footer>
+    <div class="container footer-inner">
+      <span id="footerNote">Lumio Ambient Lighting · Engineered by TSR · Dhaka &amp; Gazipur, Bangladesh</span>
+      <div class="footer-links">
+        <a href="#downloads">Offline Downloads</a>
+        <button id="footerTrackBtn" type="button" style="background:none;border:none;padding:0;color:inherit;cursor:pointer;font-size:inherit;">Track Order</button>
+        <a href="admin.html">Admin Portal</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Order Confirmation Modal -->
+  <div id="receiptModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Order Received</h3>
+        <button type="button" class="close-btn" id="closeReceiptBtn">&times;</button>
+      </div>
+      <div class="badge badge-ok" style="margin-bottom: 12px;">Order ID: <strong id="recOrderId"></strong></div>
+      <p style="margin: 0 0 14px; font-size: 14px; color: var(--muted);">Thank you! Keep this Order ID to track delivery status anytime.</p>
+      <div id="recBody" style="font-size: 13.5px; border-top: 1px solid var(--border); padding-top: 10px;"></div>
+      <div style="display: flex; gap: 10px; margin-top: 18px;">
+        <button type="button" class="btn btn-secondary" style="flex: 1;" onclick="window.print()">Print Receipt</button>
+        <button type="button" class="btn btn-primary" style="flex: 1;" id="recTrackBtn">Track Order</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Track Order Modal -->
+  <div id="trackModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Track Order</h3>
+        <button type="button" class="close-btn" id="closeTrackBtn">&times;</button>
+      </div>
+      <form id="trackForm" style="display: flex; gap: 8px; margin-bottom: 14px;">
+        <input id="trackQuery" type="text" class="input" placeholder="Enter Order ID (LUM-...) or Phone" required />
+        <button type="submit" class="btn btn-primary btn-sm">Find</button>
+      </form>
+      <div id="trackResult" style="font-size: 13.5px; color: var(--muted);">Enter your Order ID or mobile number to view current status and courier tracking.</div>
+    </div>
+  </div>
+
+  <script src="store.js"></script>
   <script>
-    (() => {
-      // Interactive Lighting Stage Moods
-      const MOODS = [
-        { name: "Warm Cozy",       rgb: [255, 188, 107], grad: "radial-gradient(circle, rgba(255,188,107,0.50) 0%, transparent 68%)" },
-        { name: "Aurora",          rgb: [52, 211, 153],  grad: "radial-gradient(circle, rgba(0,210,145,0.48) 0%, rgba(128,70,235,0.28) 42%, transparent 72%)" },
-        { name: "Gaming Sync",     rgb: [56, 189, 248],  grad: "radial-gradient(circle, rgba(56,189,248,0.50) 0%, rgba(236,72,153,0.30) 45%, transparent 72%)" },
-        { name: "Upward Surge",    rgb: [168, 85, 247],  grad: "radial-gradient(circle, rgba(168,85,247,0.50) 0%, rgba(52,211,153,0.28) 45%, transparent 72%)" },
-        { name: "Liquid Fountain", rgb: [45, 212, 191],  grad: "radial-gradient(circle, rgba(45,212,191,0.48) 0%, rgba(59,130,246,0.30) 45%, transparent 72%)" },
-        { name: "Sunset Embers",   rgb: [255, 111, 92],  grad: "radial-gradient(circle, rgba(255,122,42,0.52) 0%, rgba(196,38,78,0.30) 45%, transparent 72%)" }
-      ];
-      const moodBar = document.getElementById("moodBar");
-      const stageAura = document.getElementById("stageAura");
-      const pageGlow = document.getElementById("pageGlow");
+    (async () => {
+      const store = window.LumioStore;
+      const cfg = await store.loadConfig();
+      let selectedProductId = cfg.products[0]?.id || "lumio-single";
+      let paymentMethod = "bkash";
 
-      MOODS.forEach((m, idx) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "mood-pill" + (idx === 0 ? " active" : "");
-        b.innerHTML = `<span class="mood-dot" style="background:rgb(${m.rgb.join(",")});box-shadow:0 0 10px rgb(${m.rgb.join(",")});"></span><span>${m.name}</span>`;
-        b.onclick = () => {
-          moodBar.querySelectorAll(".mood-pill").forEach(x => x.classList.remove("active"));
-          b.classList.add("active");
-          stageAura.style.background = m.grad;
-          document.documentElement.style.setProperty("--accent-rgb", m.rgb.join(","));
-          pageGlow.style.background =
-            `radial-gradient(65% 42% at 50% 0%, rgba(${m.rgb.join(",")},0.15) 0%, transparent 72%),` +
-            `radial-gradient(42% 36% at 88% 22%, rgba(52,211,153,0.07) 0%, transparent 70%),` +
-            `linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),` +
-            `linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px)`;
-          pageGlow.style.backgroundSize = "auto, auto, 56px 56px, 56px 56px";
-        };
-        moodBar.appendChild(b);
-      });
+      const $ = (id) => document.getElementById(id);
 
-      // FAQ Accordion
-      document.querySelectorAll(".faq-item .faq-q").forEach(q => {
-        q.onclick = () => {
-          const item = q.parentElement;
-          const isOpen = item.classList.contains("open");
-          document.querySelectorAll(".faq-item").forEach(x => {
-            x.classList.remove("open");
-            x.querySelector(".faq-q span:last-child").textContent = "+";
-          });
-          if (!isOpen) {
-            item.classList.add("open");
-            q.querySelector("span:last-child").textContent = "−";
-          }
-        };
-      });
+      // Populate text & branding
+      document.title = `${cfg.brand} — Ambient Desk Lighting`;
+      $("announcementBar").textContent = cfg.announcement || "";
+      $("brandName").textContent = cfg.brand || "Lumio";
+      $("heroEyebrow").textContent = cfg.hero.eyebrow || "";
+      $("heroTitle").textContent = cfg.hero.title || "";
+      $("heroSubtitle").textContent = cfg.hero.subtitle || "";
+      $("footerNote").textContent = cfg.footerNote || "";
 
-      // Scroll Reveal
-      const io = new IntersectionObserver(entries => {
-        entries.forEach(e => { if (e.isIntersecting) e.target.classList.add("in"); });
-      }, { threshold: 0.12 });
-      document.querySelectorAll(".reveal").forEach(el => io.observe(el));
-
-      // Auto-update Firmware, Windows Desktop & Android versions and download URLs
-      const CDN_BASE = "https://github.com/tsid001/lumio-releases/releases/latest/download";
-      const fmtVer = (v) => {
-        if (!v) return "";
-        const s = String(v).trim();
-        return s.startsWith("v") ? s : `v${s}`;
-      };
-      const verParts = (v) => String(v || "0").replace(/^v/i, "").split(".").map(n => parseInt(n, 10) || 0);
-      const isNewer = (a, b) => {
-        const pa = verParts(a), pb = verParts(b);
-        const len = Math.max(pa.length, pb.length);
-        for (let i = 0; i < len; i++) {
-          const da = pa[i] || 0, db = pb[i] || 0;
-          if (da !== db) return da > db;
-        }
-        return false;
-      };
-      const setText = (id, text) => {
-        const el = document.getElementById(id);
-        if (el && text) el.textContent = text;
-      };
-      const setHref = (id, url) => {
-        const el = document.getElementById(id);
-        if (el && url) el.href = url;
-      };
-
-      let bestHeadline = "";
-      function applyManifest(mf) {
-        if (!mf || typeof mf !== "object") return false;
-        const fw = fmtVer(mf.firmwareVersion || mf.version);
-        const win = fmtVer(mf.desktopVersion || mf.windowsVersion || fw);
-        const apk = fmtVer(mf.androidVersion || mf.apkVersion || fw);
-        const top = fmtVer(mf.releaseVersion || mf.desktopVersion || mf.firmwareVersion || mf.androidVersion || mf.version);
-        if (!top) return false;
-        if (bestHeadline && !isNewer(top, bestHeadline) && top !== bestHeadline) return true;
-        bestHeadline = top;
-
-        setText("liveVerBadge", `Latest Release · ${top}`);
-        setText("dlVerTitle", top);
-        if (fw) {
-          setText("fwVerBadge", fw);
-          setText("fwSpecVer", fw);
-        }
-        if (win) {
-          setText("winVerBadge", win);
-          setText("winSetupVer", `Windows · ${win}`);
-          setText("winPortVer", `Portable · ${win}`);
-        }
-        if (apk) {
-          setText("apkVerBadge", apk);
-          setText("apkVer", `Android · ${apk}`);
-        }
-        if (mf.desktopSetupUrl || mf.desktopSetupAsset) {
-          const u = mf.desktopSetupUrl || `${CDN_BASE}/${mf.desktopSetupAsset}`;
-          setHref("dlWinSetup", u);
-          setHref("heroWinBtn", u);
-        }
-        if (mf.desktopPortableUrl || mf.desktopPortableAsset) {
-          setHref("dlWinPortable", mf.desktopPortableUrl || `${CDN_BASE}/${mf.desktopPortableAsset}`);
-        }
-        if (mf.androidUrl || mf.androidAsset) {
-          const u = mf.androidUrl || `${CDN_BASE}/${mf.androidAsset}`;
-          setHref("dlApk", u);
-          setHref("heroApkBtn", u);
-        }
-        if (mf.firmwareUrl || mf.firmwareAsset) {
-        }
-        return true;
+      // Gallery
+      const imgs = cfg.hero.images || [];
+      if (imgs.length) {
+        $("mainGalleryImg").src = imgs[0].src;
+        $("mainGalleryImg").alt = imgs[0].alt || "Lumio";
+        const thumbs = $("galleryThumbs");
+        thumbs.innerHTML = "";
+        imgs.forEach((im, idx) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "thumb" + (idx === 0 ? " active" : "");
+          b.innerHTML = `<img src="${im.src}" alt="${im.alt || ""}" />`;
+          b.onclick = () => {
+            thumbs.querySelectorAll(".thumb").forEach(x => x.classList.remove("active"));
+            b.classList.add("active");
+            $("mainGalleryImg").src = im.src;
+            $("mainGalleryImg").alt = im.alt || "";
+          };
+          thumbs.appendChild(b);
+        });
       }
 
-      // 1) Local Pages manifest (zero rate limit, instant)
-      const localCheck = fetch("lumio_manifest.json", { cache: "no-store" })
-        .then(r => r.ok ? r.json() : null)
-        .then(mf => mf ? applyManifest(mf) : false)
-        .catch(() => false);
+      // Highlights
+      $("heroHighlights").innerHTML = (cfg.hero.highlights || []).map(h => `<li>${h}</li>`).join("");
 
-      // 2) Latest GitHub Release manifest (always fresh even if Pages lags)
-      const releaseManifestCheck = fetch(`${CDN_BASE}/lumio_manifest.json`, { cache: "no-store" })
-        .then(r => r.ok ? r.json() : null)
-        .then(mf => mf ? applyManifest(mf) : false)
-        .catch(() => false);
+      // Packages
+      function renderPackages() {
+        const host = $("heroPackages");
+        host.innerHTML = "";
+        (cfg.products || []).forEach(p => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "pkg-card" + (p.id === selectedProductId ? " active" : "");
+          const compare = p.comparePrice > p.price ? `<span class="pkg-compare">${store.formatBDT(p.comparePrice, p.currency)}</span>` : "";
+          const badge = p.inStock === false
+            ? `<span class="badge badge-warn">Out of Stock</span>`
+            : (p.badge ? `<span class="badge">${p.badge}</span>` : "");
+          btn.innerHTML = `
+            <div>
+              <div class="pkg-title">${p.name} ${badge}</div>
+              <div class="pkg-sub">${p.subtitle || ""}</div>
+            </div>
+            <div class="pkg-price">
+              <strong>${store.formatBDT(p.price, p.currency)}</strong>
+              ${compare}
+            </div>
+          `;
+          btn.onclick = () => {
+            selectedProductId = p.id;
+            $("orderProduct").value = p.id;
+            renderPackages();
+            renderIncluded();
+            updateSummary();
+          };
+          host.appendChild(btn);
+        });
+      }
 
-      // 3) GitHub REST API fallback if neither manifest loaded
-      Promise.all([localCheck, releaseManifestCheck]).then(([okLocal, okRemote]) => {
-        if (okLocal || okRemote) return;
-        fetch("https://api.github.com/repos/tsid001/lumio-releases/releases/latest")
-          .then(r => r.ok ? r.json() : null)
-          .then(rel => {
-            if (!rel) return;
-            const v = fmtVer(rel.tag_name);
-            if (v) applyManifest({ releaseVersion: v, firmwareVersion: v, desktopVersion: v, androidVersion: v });
-            (rel.assets || []).forEach(a => {
-              const n = (a.name || "").toLowerCase();
-              if (n.includes("setup") && n.endsWith(".exe")) {
-                setHref("dlWinSetup", a.browser_download_url);
-                setHref("heroWinBtn", a.browser_download_url);
-              } else if (n.includes("portable") && n.endsWith(".exe")) {
-                setHref("dlWinPortable", a.browser_download_url);
-              } else if (n.endsWith(".apk")) {
-                setHref("dlApk", a.browser_download_url);
-                setHref("heroApkBtn", a.browser_download_url);
-              } else if (n.endsWith(".bin")) {
-              }
-            });
-          })
-          .catch(() => {});
+      function renderIncluded() {
+        const prod = (cfg.products || []).find(p => p.id === selectedProductId) || cfg.products[0];
+        $("includedList").innerHTML = ((prod && prod.itemsIncluded) || []).map(x => `<li>${x}</li>`).join("");
+      }
+
+      // Specs
+      $("specsTable").innerHTML = (cfg.specs || []).map(s => `<tr><th>${s.k}</th><td>${s.v}</td></tr>`).join("");
+
+      // Payment Details
+      $("payAccName").textContent = cfg.payment.accountName;
+      $("payAccNo").textContent = cfg.payment.accountNo;
+      $("payBranch").textContent = cfg.payment.branch;
+      $("payBkash").textContent = cfg.payment.bkash;
+      $("payRef").textContent = cfg.payment.reference;
+      $("payNote").textContent = cfg.payment.note || "";
+
+      // Downloads (Offline ONLY)
+      const ver = cfg.downloads.version || "v2.off";
+      $("dlEditionLabel").textContent = `${cfg.downloads.edition || "Sealed Offline Edition"} · ${ver}`;
+      $("dlReleaseNote").textContent = cfg.downloads.releaseNote || "";
+      $("dlWinSetupBadge").textContent = `Windows · ${ver} Offline`;
+      $("dlWinPortBadge").textContent = `Portable · ${ver} Offline`;
+      $("dlApkBadge").textContent = `Android · ${ver} Offline`;
+      $("dlWinSetup").href = cfg.downloads.setupUrl;
+      $("dlWinPortable").href = cfg.downloads.portableUrl;
+      $("dlApk").href = cfg.downloads.apkUrl;
+      if (cfg.downloads.qrImage) $("dlQrImg").src = cfg.downloads.qrImage;
+
+      // FAQ
+      const faqList = $("faqList");
+      faqList.innerHTML = "";
+      (cfg.faq || []).forEach((item, idx) => {
+        const wrap = document.createElement("div");
+        wrap.className = "faq-item";
+        wrap.innerHTML = `
+          <button type="button" class="faq-q"><span>${item.q}</span><span>${idx === 0 ? "−" : "+"}</span></button>
+          <div class="faq-a ${idx === 0 ? "" : "hidden"}">${item.a}</div>
+        `;
+        const qBtn = wrap.querySelector(".faq-q");
+        const ans = wrap.querySelector(".faq-a");
+        qBtn.onclick = () => {
+          const open = ans.classList.toggle("hidden");
+          qBtn.querySelector("span:last-child").textContent = open ? "+" : "−";
+        };
+        faqList.appendChild(wrap);
       });
+
+      // Order form dropdowns
+      const prodSel = $("orderProduct");
+      prodSel.innerHTML = (cfg.products || []).map(p =>
+        `<option value="${p.id}">${p.name} — ${store.formatBDT(p.price, p.currency)}</option>`
+      ).join("");
+      prodSel.value = selectedProductId;
+
+      const zoneSel = $("orderZone");
+      zoneSel.innerHTML = (cfg.deliveryZones || []).map(z =>
+        `<option value="${z.id}">${z.label} (${store.formatBDT(z.fee)})</option>`
+      ).join("");
+
+      const distSel = $("custDistrict");
+      distSel.innerHTML = store.BD_DISTRICTS.map(d => `<option value="${d}">${d}</option>`).join("");
+
+      function getCurrentCalc() {
+        const prod = (cfg.products || []).find(p => p.id === prodSel.value) || cfg.products[0];
+        const zone = (cfg.deliveryZones || []).find(z => z.id === zoneSel.value) || cfg.deliveryZones[0];
+        const qty = Math.max(1, Math.min(10, parseInt($("orderQty").value, 10) || 1));
+        const subtotal = prod.price * qty;
+        const deliveryFee = zone.fee;
+        const total = subtotal + deliveryFee;
+        return { prod, zone, qty, subtotal, deliveryFee, total };
+      }
+
+      function updateSummary() {
+        const { prod, zone, qty, subtotal, deliveryFee, total } = getCurrentCalc();
+        $("sumItemLabel").textContent = `${prod.name} × ${qty}`;
+        $("sumSubtotal").textContent = store.formatBDT(subtotal, prod.currency);
+        $("sumZoneLabel").textContent = zone.label;
+        $("sumDelivery").textContent = store.formatBDT(deliveryFee, prod.currency);
+        $("sumEta").textContent = zone.eta || "";
+        $("sumTotal").textContent = store.formatBDT(total, prod.currency);
+      }
+
+      prodSel.onchange = () => { selectedProductId = prodSel.value; renderPackages(); renderIncluded(); updateSummary(); };
+      zoneSel.onchange = updateSummary;
+      $("orderQty").oninput = updateSummary;
+
+      document.querySelectorAll(".pay-tab").forEach(tab => {
+        tab.onclick = () => {
+          document.querySelectorAll(".pay-tab").forEach(t => t.classList.remove("active"));
+          tab.classList.add("active");
+          paymentMethod = tab.dataset.method;
+        };
+      });
+
+      document.querySelectorAll(".btn-copy").forEach(btn => {
+        btn.onclick = async () => {
+          const target = $(btn.dataset.copyTarget);
+          if (!target) return;
+          try {
+            await navigator.clipboard.writeText(target.textContent.trim());
+            const prev = btn.textContent;
+            btn.textContent = "Copied";
+            setTimeout(() => { btn.textContent = prev; }, 1400);
+          } catch {}
+        };
+      });
+
+      renderPackages();
+      renderIncluded();
+      updateSummary();
+
+      // Order Submit
+      let lastCreatedOrderId = "";
+      $("orderForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const err = $("orderErr");
+        err.classList.add("hidden");
+
+        const customerName = $("custName").value.trim();
+        const phone = store.normalizeBdPhone($("custPhone").value);
+        const district = distSel.value;
+        const address = $("custAddress").value.trim();
+        const note = $("custNote").value.trim();
+        const senderNumber = $("senderNumber").value.trim();
+        const trxId = $("trxId").value.trim().toUpperCase();
+
+        if (!customerName) { err.textContent = "Please enter your full name."; err.classList.remove("hidden"); return; }
+        if (!phone) { err.textContent = "Please enter a valid Bangladesh mobile number (01XXXXXXXXX)."; err.classList.remove("hidden"); return; }
+        if (!address) { err.textContent = "Please enter your full delivery address."; err.classList.remove("hidden"); return; }
+
+        const { prod, zone, qty, subtotal, deliveryFee, total } = getCurrentCalc();
+        if (prod.inStock === false) { err.textContent = "This package is currently out of stock."; err.classList.remove("hidden"); return; }
+
+        const order = await store.createOrder({
+          productId: prod.id,
+          productName: prod.name,
+          unitPrice: prod.price,
+          qty,
+          subtotal,
+          zoneId: zone.id,
+          zoneLabel: zone.label,
+          deliveryFee,
+          total,
+          customerName,
+          phone,
+          district,
+          address,
+          note,
+          paymentMethod,
+          senderNumber,
+          trxId,
+          reference: cfg.payment.reference
+        });
+
+        lastCreatedOrderId = order.id;
+        $("recOrderId").textContent = order.id;
+        $("recBody").innerHTML = `
+          <div class="summary-row"><span>Customer</span><strong>${order.customerName}</strong></div>
+          <div class="summary-row"><span>Phone</span><span>${order.phone}</span></div>
+          <div class="summary-row"><span>Package</span><span>${order.productName} × ${order.qty}</span></div>
+          <div class="summary-row"><span>Delivery</span><span>${order.zoneLabel} (${store.formatBDT(order.deliveryFee)})</span></div>
+          <div class="summary-row"><span>Total</span><strong>${store.formatBDT(order.total)}</strong></div>
+          <div class="summary-row"><span>Payment</span><span style="text-transform:uppercase;">${order.paymentMethod}${order.trxId ? " · " + order.trxId : ""}</span></div>
+          <div class="summary-row"><span>Reference</span><span>${order.reference}</span></div>
+        `;
+        $("receiptModal").classList.remove("hidden");
+        $("orderForm").reset();
+        prodSel.value = selectedProductId;
+        updateSummary();
+      };
+
+      $("closeReceiptBtn").onclick = () => $("receiptModal").classList.add("hidden");
+      $("recTrackBtn").onclick = () => {
+        $("receiptModal").classList.add("hidden");
+        $("trackQuery").value = lastCreatedOrderId;
+        openTrackModal(true);
+      };
+
+      // Track Order Modal
+      const STATUS_STEPS = ["pending", "confirmed", "shipped", "delivered"];
+      function renderTrackResult(q) {
+        const query = String(q || "").trim().toUpperCase();
+        const normPhone = store.normalizeBdPhone(q);
+        const matches = store.getOrders().filter(o =>
+          o.id.toUpperCase() === query || (normPhone && o.phone === normPhone)
+        );
+        const host = $("trackResult");
+        if (!matches.length) {
+          host.innerHTML = `<div style="color: var(--err-text);">No order found matching "${q}".</div>`;
+          return;
+        }
+        host.innerHTML = matches.map(o => {
+          const idxMap = { pending: 0, confirmed: 1, packed: 1, shipped: 2, delivered: 3, cancelled: -1 };
+          const curIdx = idxMap[o.orderStatus] ?? 0;
+          const steps = curIdx >= 0
+            ? `<div class="progress-steps">${STATUS_STEPS.map((st, i) => `<div class="step-box ${i <= curIdx ? "done" : ""}">${st}</div>`).join("")}</div>`
+            : `<div class="badge badge-warn" style="margin:10px 0;">Cancelled</div>`;
+          return `
+            <div style="border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-family:monospace;">${o.id}</strong>
+                <span class="badge ${o.paymentStatus === "paid" ? "badge-ok" : "badge-warn"}">${o.paymentStatus.replace("_", " ")}</span>
+              </div>
+              <div style="font-size:13px;color:var(--text);margin-top:4px;">${o.productName} × ${o.qty} · <strong>${store.formatBDT(o.total)}</strong></div>
+              ${steps}
+              <div style="font-size:12.5px;color:var(--muted);">Courier: <strong>${o.courier || "—"}</strong>${o.trackingId ? ` · Tracking: <span style="font-family:monospace;">${o.trackingId}</span>` : ""}</div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function openTrackModal(autoSearch) {
+        $("trackModal").classList.remove("hidden");
+        if (autoSearch && $("trackQuery").value.trim()) renderTrackResult($("trackQuery").value);
+      }
+      $("openTrackBtn").onclick = () => openTrackModal(false);
+      $("footerTrackBtn").onclick = () => openTrackModal(false);
+      $("closeTrackBtn").onclick = () => $("trackModal").classList.add("hidden");
+      $("trackForm").onsubmit = (e) => { e.preventDefault(); renderTrackResult($("trackQuery").value); };
     })();
   </script>
 </body>
