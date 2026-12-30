@@ -1,12 +1,9 @@
 {
-  "releaseVersion": "v2.4.1.1",
-  "firmwareVersion": "v2.4.1.1",
-  "firmwareVerCode": 2040101,
-  "desktopVersion": "2.4.1.1",
-  "androidVersion": "2.4.1.1",
-  "androidVersionCode": 2040101,
-  "firmwareAsset": "lumio_esp32c3.bin",
-  "desktopSetupAsset": "LumioSync-Setup.exe",
-  "desktopPortableAsset": "LumioSync-Portable.exe",
-  "androidAsset": "LumioSync-Android.apk"
+  "releaseVersion": "v2.off",
+  "edition": "Sealed Offline Edition",
+  "desktopVersion": "v2.off",
+  "androidVersion": "v2.off",
+  "desktopSetupAsset": "LumioSync-v2.off-Setup.exe",
+  "desktopPortableAsset": "LumioSync-v2.off-Portable.exe",
+  "androidAsset": "LumioSync-v2.off-Android.apk"
 }
