@@ -1,9 +1,6 @@
 {
-  "releaseVersion": "v2.off",
-  "edition": "Sealed Offline Edition",
-  "desktopVersion": "v2.off",
-  "androidVersion": "v2.off",
   "desktopSetupAsset": "LumioSync-v2.off-Setup.exe",
   "desktopPortableAsset": "LumioSync-v2.off-Portable.exe",
-  "androidAsset": "LumioSync-v2.off-Android.apk"
+  "androidAsset": "LumioSync-v2.off-Android.apk",
+  "channel": "Lumio Sync"
 }
