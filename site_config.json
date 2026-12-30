@@ -1,0 +1,116 @@
+{
+  "brand": "Lumio",
+  "tagline": "Ambient Desk Lighting · Engineered by TSR",
+  "announcement": "Now accepting orders across Bangladesh · Sealed Offline Edition (v2.off) included",
+  "hero": {
+    "eyebrow": "Lumio · Ambient Desk Lamp",
+    "title": "Calm, responsive light for your desk.",
+    "subtitle": "Real-time screen & audio sync with zero cloud dependency. Crafted for clean workspaces, accurate whites (2000K–6500K), and distraction-free daily focus.",
+    "badge": "Sealed Offline Edition · v2.off",
+    "highlights": [
+      "120 Hz flicker-free solid & ambient · 200 Hz Gaming & Audio USB sync",
+      "GPU mipmap screen capture (<8 KB/frame) — zero video/game lag",
+      "WORD1-WORD2 group pairing for conflict-free multi-lamp setups",
+      "100% offline local privacy — no account, no cloud, no telemetry"
+    ],
+    "images": [
+      { "src": "assets/hero-lamp.png", "alt": "Lumio Ambient Desk Lamp" },
+      { "src": "assets/desk-sync.png", "alt": "Lumio desktop screen sync setup" },
+      { "src": "assets/mobile-control.png", "alt": "Lumio Android companion app" },
+      { "src": "assets/alt-omni.png", "alt": "Lumio 360-degree ambient lighting" }
+    ]
+  },
+  "products": [
+    {
+      "id": "lumio-single",
+      "name": "Lumio Ambient Desk Lamp",
+      "subtitle": "1× Lumio Lamp · USB-C Cable · Windows & Android Offline Apps",
+      "price": 4490,
+      "comparePrice": 5200,
+      "currency": "৳",
+      "badge": "Best Seller",
+      "inStock": true,
+      "itemsIncluded": [
+        "Lumio Ambient Desk Lamp (USB-C)",
+        "High-speed USB data cable",
+        "Lumio Sync for Windows (v2.off Offline)",
+        "Lumio Companion for Android (v2.off Offline)",
+        "12-month local hardware support (Bangladesh)"
+      ]
+    },
+    {
+      "id": "lumio-dual",
+      "name": "Lumio Dual Desk Bundle",
+      "subtitle": "2× Lumio Lamps · Synchronized Left & Right Desk Setup",
+      "price": 8490,
+      "comparePrice": 10400,
+      "currency": "৳",
+      "badge": "Save ৳1,910",
+      "inStock": true,
+      "itemsIncluded": [
+        "2× Lumio Ambient Desk Lamps (USB-C)",
+        "2× High-speed USB data cables",
+        "Pre-ready for WORD1-WORD2 multi-lamp group pairing",
+        "Lumio Sync for Windows + Android Offline Apps",
+        "12-month local hardware support (Bangladesh)"
+      ]
+    }
+  ],
+  "deliveryZones": [
+    { "id": "inside_dhaka", "label": "Inside Dhaka City", "fee": 80, "eta": "24–48 hrs" },
+    { "id": "sub_dhaka", "label": "Gazipur, Savar, Narayanganj & Sub-Dhaka", "fee": 100, "eta": "2–3 days" },
+    { "id": "outside_dhaka", "label": "Outside Dhaka (All 64 Districts)", "fee": 150, "eta": "2–4 days" }
+  ],
+  "payment": {
+    "accountName": "Efazul Islam",
+    "accountNo": "4018 26644 3300",
+    "branch": "AB Bank, Board Bazar, Gazipur",
+    "bkash": "+8801998532970",
+    "reference": "Lumio_Desk",
+    "note": "Use Reference 'Lumio_Desk' when sending payment via bKash or AB Bank transfer. Enter your Sender Number and Transaction ID (TrxID) below for quick confirmation."
+  },
+  "downloads": {
+    "version": "v2.off",
+    "edition": "Sealed Offline Edition",
+    "releaseNote": "Offline-only desktop and Android companion apps with zero OTA checks, hardware-bound verification, single-instance focus lock, USB hot-plug auto-reconnect, GPU mipmap zero-lag capture, and WORD1-WORD2 group pairing.",
+    "setupUrl": "https://github.com/tsid001/lumio-releases/releases/download/v2.off/LumioSync-v2.off-Setup.exe",
+    "portableUrl": "https://github.com/tsid001/lumio-releases/releases/download/v2.off/LumioSync-v2.off-Portable.exe",
+    "apkUrl": "https://github.com/tsid001/lumio-releases/releases/download/v2.off/LumioSync-v2.off-Android.apk",
+    "qrImage": "assets/android-qr.png"
+  },
+  "specs": [
+    { "k": "Software Edition", "v": "Sealed Offline Edition (v2.off)" },
+    { "k": "Refresh Rate", "v": "120 Hz solid & ambient · 200 Hz Gaming & Audio (USB)" },
+    { "k": "Screen Capture", "v": "GPU mipmap downsample (<8 KB/frame, zero playback lag)" },
+    { "k": "White Range", "v": "2000K – 6500K smooth Kelvin tuning" },
+    { "k": "Audio Visualizer", "v": "Desktop loopback · 9 FX · 3-Band Mixing" },
+    { "k": "Connectivity", "v": "USB Direct (Plug & Play) + Local Wi-Fi + Bluetooth Setup" },
+    { "k": "Group Pairing", "v": "Short WORD1-WORD2 group code with leader hierarchy" },
+    { "k": "Windows App", "v": "Windows 10 / 11 (x64) · Single-instance + Auto hot-plug" },
+    { "k": "Android App", "v": "Android 8.0+ (API 26–35) · Companion remote" },
+    { "k": "Privacy & Security", "v": "100% offline local control · Hardware-bound verification" }
+  ],
+  "faq": [
+    {
+      "q": "How do I place and confirm an order in Bangladesh?",
+      "a": "Choose your package and delivery area in the Order section below. Pay via bKash or AB Bank transfer using Reference 'Lumio_Desk', then enter your Sender Number and TrxID. We confirm orders within a few hours and dispatch via Steadfast, Pathao, RedX, or Sundarban Courier."
+    },
+    {
+      "q": "Is Cash on Delivery (COD) available?",
+      "a": "Yes. For Cash on Delivery outside Board Bazar, simply send the delivery charge via bKash first to confirm your order and pay the product amount on delivery."
+    },
+    {
+      "q": "Does Lumio require internet, an account, or a cloud subscription?",
+      "a": "No. The Sealed Offline Edition (v2.off) runs 100% locally over USB or your home Wi-Fi network. No account, no telemetry, and no cloud servers are ever used."
+    },
+    {
+      "q": "Will screen sync slow down games or video playback?",
+      "a": "No. Lumio Sync v2.off uses GPU mipmap downsampling reading under 8 KB per frame (over 99.9% less memory traffic than full-frame capture), keeping video and gaming smooth."
+    },
+    {
+      "q": "Can I use multiple Lumio lamps on the same desk or network?",
+      "a": "Yes. Each setup uses a short human-readable WORD1-WORD2 group code (such as JACKFRUIT-BANANA) so multiple lamps and controllers stay grouped cleanly with zero conflict."
+    }
+  ],
+  "footerNote": "Lumio Ambient Lighting · Engineered by TSR · Dhaka & Gazipur, Bangladesh"
+}
