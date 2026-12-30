@@ -1,17 +1,16 @@
 {
   "brand": "Lumio",
-  "tagline": "Ambient Desk Lighting · Engineered by TSR",
-  "announcement": "Now accepting orders across Bangladesh · Sealed Offline Edition (v2.off) included",
+  "tagline": "Precision Ambient Desk Lighting · Engineered by TSR",
+  "announcement": "Direct shipping via Steadfast & Pathao · Advance payment ৳1,000 to confirm your order",
   "hero": {
     "eyebrow": "Lumio · Ambient Desk Lamp",
-    "title": "Calm, responsive light for your desk.",
-    "subtitle": "Real-time screen & audio sync with zero cloud dependency. Crafted for clean workspaces, accurate whites (2000K–6500K), and distraction-free daily focus.",
-    "badge": "Sealed Offline Edition · v2.off",
+    "title": "Responsive light, engineered for modern desks.",
+    "subtitle": "Ultra-fluid screen sync, true desktop audio visualization, and studio-grade whites (2000K–6500K). Built to run directly on your local network and USB with zero subscriptions or cloud delays.",
     "highlights": [
-      "120 Hz flicker-free solid & ambient · 200 Hz Gaming & Audio USB sync",
-      "GPU mipmap screen capture (<8 KB/frame) — zero video/game lag",
-      "WORD1-WORD2 group pairing for conflict-free multi-lamp setups",
-      "100% offline local privacy — no account, no cloud, no telemetry"
+      "Up to 200 Hz USB sync & 120 Hz flicker-free solid lighting",
+      "GPU mipmap capture (<8 KB/frame) — zero game or video lag",
+      "Direct desktop audio loopback with 9 reactive effects",
+      "Human-readable group codes for multi-lamp setups"
     ],
     "images": [
       { "src": "assets/hero-lamp.png", "alt": "Lumio Ambient Desk Lamp" },
@@ -24,93 +23,160 @@
     {
       "id": "lumio-single",
       "name": "Lumio Ambient Desk Lamp",
-      "subtitle": "1× Lumio Lamp · USB-C Cable · Windows & Android Offline Apps",
-      "price": 4490,
-      "comparePrice": 5200,
+      "subtitle": "1× Lumio Lamp · USB-C Data Cable · Windows & Android Apps",
+      "price": 1500,
+      "comparePrice": 1850,
       "currency": "৳",
       "badge": "Best Seller",
       "inStock": true,
       "itemsIncluded": [
-        "Lumio Ambient Desk Lamp (USB-C)",
+        "1× Lumio Ambient Desk Lamp (USB-C)",
         "High-speed USB data cable",
-        "Lumio Sync for Windows (v2.off Offline)",
-        "Lumio Companion for Android (v2.off Offline)",
-        "12-month local hardware support (Bangladesh)"
+        "Lumio Sync for Windows & Lumio for Android",
+        "Quick start & multi-device pairing guide",
+        "Local hardware warranty & support"
       ]
     },
     {
       "id": "lumio-dual",
       "name": "Lumio Dual Desk Bundle",
       "subtitle": "2× Lumio Lamps · Synchronized Left & Right Desk Setup",
-      "price": 8490,
-      "comparePrice": 10400,
+      "price": 2800,
+      "comparePrice": 3700,
       "currency": "৳",
-      "badge": "Save ৳1,910",
+      "badge": "Save ৳200",
       "inStock": true,
       "itemsIncluded": [
         "2× Lumio Ambient Desk Lamps (USB-C)",
         "2× High-speed USB data cables",
-        "Pre-ready for WORD1-WORD2 multi-lamp group pairing",
-        "Lumio Sync for Windows + Android Offline Apps",
-        "12-month local hardware support (Bangladesh)"
+        "Ready for synchronized Left / Right or Mirror Pair setup",
+        "Lumio Sync for Windows & Lumio for Android",
+        "Local hardware warranty & support"
       ]
     }
   ],
+  "advancePayment": 1000,
   "deliveryZones": [
     { "id": "inside_dhaka", "label": "Inside Dhaka City", "fee": 80, "eta": "24–48 hrs" },
-    { "id": "sub_dhaka", "label": "Gazipur, Savar, Narayanganj & Sub-Dhaka", "fee": 100, "eta": "2–3 days" },
-    { "id": "outside_dhaka", "label": "Outside Dhaka (All 64 Districts)", "fee": 150, "eta": "2–4 days" }
+    { "id": "sub_dhaka", "label": "Gazipur, Savar & Narayanganj", "fee": 100, "eta": "2–3 days" },
+    { "id": "outside_dhaka", "label": "Outside Dhaka (All Districts)", "fee": 150, "eta": "2–4 days" }
   ],
+  "couriers": ["Steadfast", "Pathao"],
   "payment": {
     "accountName": "Efazul Islam",
     "accountNo": "4018 26644 3300",
-    "branch": "AB Bank, Board Bazar, Gazipur",
+    "branch": "AB Bank, Gazipur",
     "bkash": "+8801998532970",
     "reference": "Lumio_Desk",
-    "note": "Use Reference 'Lumio_Desk' when sending payment via bKash or AB Bank transfer. Enter your Sender Number and Transaction ID (TrxID) below for quick confirmation."
+    "note": "Send ৳1,000 advance (or full total) via bKash or AB Bank using Reference 'Lumio_Desk'. Enter your Sender Number and Transaction ID (TrxID) for quick confirmation."
   },
+  "ordersSheetUrl": "",
+  "uniqueFeatures": [
+    {
+      "tag": "Performance",
+      "title": "Zero-Lag GPU Screen Sync",
+      "desc": "Reads a tiny GPU-downsampled texture (<8 KB/frame) instead of copying full 1080p/4K frames — keeping games and 4K playback completely smooth.",
+      "tech": "DXGI Desktop Duplication · GenerateMips · DO_NOT_WAIT"
+    },
+    {
+      "tag": "Audio",
+      "title": "True Desktop Audio Visualizer",
+      "desc": "Reacts straight to your PC sound output (music, movies, games) with 9 sculpted effects and 3-band Low/Mid/High color mixing — zero microphone noise.",
+      "tech": "WASAPI Loopback · 200 Hz USB Binary Stream"
+    },
+    {
+      "tag": "Color & Focus",
+      "title": "Studio Whites & 24h Circadian Curve",
+      "desc": "Switch effortlessly from Candle (2200K) to Crisp Daylight (6000K), tune custom mood swatches, or automate gentle brightness and warmth throughout the day.",
+      "tech": "120 Hz Flicker-Free DMA · Smooth Fade Interpolation"
+    },
+    {
+      "tag": "Multi-Device",
+      "title": "Group Family & Spatial Zones",
+      "desc": "Pair multiple lamps under one friendly WORD1-WORD2 code (like JACKFRUIT-BANANA). Assign each light to Desk Left, Desk Right, Backdrop, Mirror, or Standalone.",
+      "tech": "mDNS TXT Discovery · Leader / Follower Hierarchy"
+    },
+    {
+      "tag": "Reliability",
+      "title": "Local-First Speed & Auto Hot-Plug",
+      "desc": "No account creation, no cloud lag, no monthly subscription. Plug in USB and Lumio Sync connects immediately — unplugging and replugging recovers automatically.",
+      "tech": "Single-Instance Lock · Smart USB / LAN Authority"
+    },
+    {
+      "tag": "Control",
+      "title": "Seamless PC & Mobile Harmony",
+      "desc": "Control from Windows or Android with clear priority rules (USB PC > Wi-Fi PC > Android > Web) so devices never fight or flicker over the same lamp.",
+      "tech": "Single-Stream Lease · App-Bundled Firmware Delivery"
+    }
+  ],
+  "setupGuide": [
+    {
+      "step": "01",
+      "title": "Plug In & Discover via USB",
+      "desc": "Connect Lumio to your PC with a USB data cable, open Lumio Sync, and click Find on USB. Choose your Wi-Fi network so USB and Wi-Fi pair together automatically.",
+      "img": "assets/guide-usb-setup.png"
+    },
+    {
+      "step": "02",
+      "title": "Choose a Sync or Ambient Mode",
+      "desc": "Pick Cinema, Gaming, Ambient, or Audio Sync from the main dashboard — or switch to White, Mood, Aura, and Daily Schedule with one click.",
+      "img": "assets/guide-sync-main.png"
+    },
+    {
+      "step": "03",
+      "title": "Manage Multiple Lights & Controllers",
+      "desc": "Open Settings → Group to see Lights and Controllers separately. Assign each lamp to PC Sync (Left/Right/Backdrop), Mirror, or Standalone, and click Ping to blink any unit.",
+      "img": "assets/guide-group-family.png"
+    },
+    {
+      "step": "04",
+      "title": "Pair Your Phone with the Same Group Code",
+      "desc": "Install the Lumio Android app, select your lamp on Wi-Fi or Bluetooth, and enter your WORD1-WORD2 group code once to control every light in sync.",
+      "img": "assets/guide-android-app.png"
+    }
+  ],
   "downloads": {
-    "version": "v2.off",
-    "edition": "Sealed Offline Edition",
-    "releaseNote": "Offline-only desktop and Android companion apps with zero OTA checks, hardware-bound verification, single-instance focus lock, USB hot-plug auto-reconnect, GPU mipmap zero-lag capture, and WORD1-WORD2 group pairing.",
     "setupUrl": "https://github.com/tsid001/lumio-releases/releases/download/v2.off/LumioSync-v2.off-Setup.exe",
     "portableUrl": "https://github.com/tsid001/lumio-releases/releases/download/v2.off/LumioSync-v2.off-Portable.exe",
     "apkUrl": "https://github.com/tsid001/lumio-releases/releases/download/v2.off/LumioSync-v2.off-Android.apk",
-    "qrImage": "assets/android-qr.png"
+    "qrImage": "assets/android-qr.png",
+    "note": "Lamp firmware updates are packaged inside Lumio Sync and the Android app and can be pushed directly to older lamps whenever needed."
   },
   "specs": [
-    { "k": "Software Edition", "v": "Sealed Offline Edition (v2.off)" },
-    { "k": "Refresh Rate", "v": "120 Hz solid & ambient · 200 Hz Gaming & Audio (USB)" },
-    { "k": "Screen Capture", "v": "GPU mipmap downsample (<8 KB/frame, zero playback lag)" },
-    { "k": "White Range", "v": "2000K – 6500K smooth Kelvin tuning" },
-    { "k": "Audio Visualizer", "v": "Desktop loopback · 9 FX · 3-Band Mixing" },
-    { "k": "Connectivity", "v": "USB Direct (Plug & Play) + Local Wi-Fi + Bluetooth Setup" },
-    { "k": "Group Pairing", "v": "Short WORD1-WORD2 group code with leader hierarchy" },
-    { "k": "Windows App", "v": "Windows 10 / 11 (x64) · Single-instance + Auto hot-plug" },
-    { "k": "Android App", "v": "Android 8.0+ (API 26–35) · Companion remote" },
-    { "k": "Privacy & Security", "v": "100% offline local control · Hardware-bound verification" }
+    { "k": "Refresh Rate", "v": "120 Hz solid & ambient · up to 200 Hz Gaming & Audio (USB)" },
+    { "k": "Screen Capture Engine", "v": "DXGI GPU mipmap downsample (<8 KB/frame readback)" },
+    { "k": "Audio Visualizer", "v": "PC loopback audio · 9 reactive effects · 3-band color mixing" },
+    { "k": "White Temperature", "v": "2000K – 6500K smooth Kelvin tuning" },
+    { "k": "Lighting Modes", "v": "White, Mood wheel + custom swatches, 7 Aura modes, 12 palettes, 24h Schedule" },
+    { "k": "Multi-Lamp Architecture", "v": "WORD1-WORD2 group codes · Sync / Mirror / Standalone · Link Pairs" },
+    { "k": "Future Device Ready", "v": "Typed profiles for lamps, LED strips, light bars & room lights" },
+    { "k": "Connectivity", "v": "USB Direct (plug & play) + Local Wi-Fi + Bluetooth setup" },
+    { "k": "Desktop Compatibility", "v": "Windows 10 / 11 (64-bit) · Single-instance + Global Hotkeys" },
+    { "k": "Mobile Compatibility", "v": "Android 8.0+ (API 26–35) companion controller" },
+    { "k": "Privacy & Latency", "v": "100% local network & USB — zero accounts, telemetry, or cloud" },
+    { "k": "Firmware Delivery", "v": "Built into Lumio Sync & Android app (no manual file flashing)" }
   ],
   "faq": [
     {
-      "q": "How do I place and confirm an order in Bangladesh?",
-      "a": "Choose your package and delivery area in the Order section below. Pay via bKash or AB Bank transfer using Reference 'Lumio_Desk', then enter your Sender Number and TrxID. We confirm orders within a few hours and dispatch via Steadfast, Pathao, RedX, or Sundarban Courier."
+      "q": "How do I order and confirm my Lumio lamp?",
+      "a": "Open the Order page, select your package (Single Lamp ৳1,500 or Dual Bundle ৳2,800), delivery area, and preferred courier (Steadfast or Pathao). Send ৳1,000 advance (or full payment) via bKash or AB Bank using Reference 'Lumio_Desk', then enter your Sender Number and TrxID."
     },
     {
-      "q": "Is Cash on Delivery (COD) available?",
-      "a": "Yes. For Cash on Delivery outside Board Bazar, simply send the delivery charge via bKash first to confirm your order and pay the product amount on delivery."
+      "q": "Will screen sync slow down my games or video playback?",
+      "a": "No. Lumio Sync downsamples frames directly on your GPU and reads less than 8 KB per frame — over 99.9% less memory traffic than standard full-frame capture apps."
     },
     {
-      "q": "Does Lumio require internet, an account, or a cloud subscription?",
-      "a": "No. The Sealed Offline Edition (v2.off) runs 100% locally over USB or your home Wi-Fi network. No account, no telemetry, and no cloud servers are ever used."
+      "q": "Can I use two or more Lumio lamps together?",
+      "a": "Yes. Every group uses a short code like JACKFRUIT-BANANA. You can place two lamps beside your monitor (Left & Right), add lights behind your desk in Mirror mode, or leave a bedside lamp on Standalone mode."
     },
     {
-      "q": "Will screen sync slow down games or video playback?",
-      "a": "No. Lumio Sync v2.off uses GPU mipmap downsampling reading under 8 KB per frame (over 99.9% less memory traffic than full-frame capture), keeping video and gaming smooth."
+      "q": "Where do I download lamp firmware updates?",
+      "a": "You don't need to download firmware files manually. Lumio Sync and the Android app carry compatible lamp firmware internally and guide you if an older unit needs an update."
     },
     {
-      "q": "Can I use multiple Lumio lamps on the same desk or network?",
-      "a": "Yes. Each setup uses a short human-readable WORD1-WORD2 group code (such as JACKFRUIT-BANANA) so multiple lamps and controllers stay grouped cleanly with zero conflict."
+      "q": "Which couriers do you ship with?",
+      "a": "All orders are dispatched via Steadfast or Pathao with tracking numbers available in Track Order once shipped."
     }
   ],
-  "footerNote": "Lumio Ambient Lighting · Engineered by TSR · Dhaka & Gazipur, Bangladesh"
+  "footerNote": "Lumio Ambient Desk Lighting · Engineered by TSR · Dhaka & Gazipur"
 }
