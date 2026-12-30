@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumio — User Manual &amp; Multi-Device Guide</title>
+  <meta name="description" content="Complete setup guide, lighting modes, multi-lamp group pairing, and troubleshooting for Lumio." />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <style>
+    :root {
+      --bg: #FFFFFF; --surface: #F6F6F4; --border: #E4E4DF; --border-strong: #C9C9C2;
+      --text: #111111; --muted: #5C5C58; --subtle: #8A8A84;
+      --font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 15px; line-height: 1.65; }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    .header { position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+    .brand img { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--border); }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 15px; border-radius: 8px; font-size: 13px; font-weight: 600; border: 1px solid var(--border-strong); background: var(--bg); }
+    .btn-primary { background: var(--text); color: #FFFFFF; border-color: var(--text); }
+
+    .layout { display: grid; grid-template-columns: 240px 1fr; gap: 48px; padding: 48px 0 80px; align-items: start; }
+    .toc { position: sticky; top: 88px; border-right: 1px solid var(--border); padding-right: 20px; }
+    .toc-title { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--subtle); margin-bottom: 12px; }
+    .toc a { display: block; padding: 6px 0; font-size: 13.5px; color: var(--muted); transition: color 140ms; }
+    .toc a:hover { color: var(--text); }
+
+    article section { padding-bottom: 48px; margin-bottom: 48px; border-bottom: 1px solid var(--border); scroll-margin-top: 84px; }
+    article section:last-child { border-bottom: none; margin-bottom: 0; }
+    .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--subtle); margin-bottom: 8px; }
+    h1 { margin: 0 0 12px; font-size: clamp(2rem, 3.4vw, 2.6rem); letter-spacing: -0.03em; line-height: 1.12; }
+    h2 { margin: 0 0 12px; font-size: 24px; letter-spacing: -0.02em; }
+    h3 { margin: 22px 0 8px; font-size: 16.5px; }
+    p { margin: 0 0 12px; color: var(--muted); }
+    ul, ol { margin: 0 0 14px; padding-left: 20px; color: var(--muted); }
+    li { margin-bottom: 6px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; background: var(--surface); border: 1px solid var(--border); border-radius: 5px; padding: 1px 6px; color: var(--text); }
+
+    .shot-row { display: grid; grid-template-columns: 1fr 250px; gap: 28px; align-items: center; margin: 18px 0; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px; }
+    .shot-frame { background: #141720; padding: 10px; border-radius: 16px; border: 1px solid var(--border); }
+    .shot-frame img { border-radius: 10px; width: 100%; }
+
+    .callout { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--text); border-radius: 10px; padding: 14px 16px; font-size: 13.5px; color: var(--text); margin: 14px 0; }
+    table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.5px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface); font-weight: 600; }
+
+    footer { border-top: 1px solid var(--border); padding: 28px 0; font-size: 13px; color: var(--muted); }
+    @media (max-width: 860px) {
+      .layout, .shot-row { grid-template-columns: 1fr; }
+      .toc { position: static; border-right: none; border-bottom: 1px solid var(--border); padding: 0 0 16px; margin-bottom: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">
+        <img src="assets/logo.png" alt="Lumio" />
+        <span>Lumio Manual</span>
+      </a>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <a href="index.html" class="btn">← Back to Lumio</a>
+        <a href="order.html" class="btn btn-primary">Order Now</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="container layout">
+    <aside class="toc">
+      <div class="toc-title">Contents</div>
+      <a href="#quickstart">1. Quick Start (First Lamp)</a>
+      <a href="#modes">2. Sync &amp; Lighting Modes</a>
+      <a href="#group">3. Multi-Device &amp; Group Family</a>
+      <a href="#setups">4. Recommended Room Setups</a>
+      <a href="#controllers">5. Phones, PCs &amp; Priority</a>
+      <a href="#troubleshooting">6. Firmware &amp; Troubleshooting</a>
+    </aside>
+
+    <article>
+      <div style="margin-bottom: 36px;">
+        <div class="eyebrow">User Manual &amp; Setup Guide</div>
+        <h1>Everything you need to set up and master Lumio.</h1>
+        <p>Clear step-by-step instructions for single-lamp desks and multi-light setups, written with real screenshots from Lumio Sync and the mobile app.</p>
+      </div>
+
+      <section id="quickstart">
+        <h2>1. Quick Start — Connect Your First Lamp</h2>
+        <div class="shot-row">
+          <div>
+            <h3>Step A: Plug in via USB</h3>
+            <ol>
+              <li>Power your Lumio lamp and plug it into your Windows PC with a USB data cable.</li>
+              <li>Open <strong>Lumio Sync</strong> (it prevents duplicate windows automatically — launching again brings your existing window forward).</li>
+              <li>Under <strong>USB Connect</strong>, click <strong>Find on USB</strong>.</li>
+              <li>Pick your home Wi-Fi network and click <strong>Save Wi-Fi &amp; Connect</strong> — both USB and Wi-Fi pair together automatically.</li>
+            </ol>
+            <div class="callout">Prefer wired only? Click <strong>USB Only</strong> to skip Wi-Fi setup. You can add Wi-Fi anytime later.</div>
+          </div>
+          <div class="shot-frame"><img src="assets/guide-usb-setup.png" alt="Lumio Sync USB setup screen" /></div>
+        </div>
+        <p><strong>No PC available?</strong> Install the Lumio Android app, tap <strong>Scan</strong>, choose your lamp over Bluetooth, tap <strong>Ping</strong> to confirm it blinks, and enter your home Wi-Fi.</p>
+      </section>
+
+      <section id="modes">
+        <h2>2. Sync &amp; Lighting Modes</h2>
+        <div class="shot-row">
+          <div>
+            <ul>
+              <li><strong>Cinema:</strong> Smooth, filmic edge colors that ignore black letterbox bars.</li>
+              <li><strong>Gaming:</strong> Fast low-latency response using GPU mipmap downsampling (&lt;8 KB/frame) so games stay fluid.</li>
+              <li><strong>Ambient:</strong> Calm, slow-drifting background wash for work and reading.</li>
+              <li><strong>Audio:</strong> Reacts directly to your PC sound output (WASAPI loopback, no microphone required) with 9 sculpted effects and 3-band Low/Mid/High color mixing.</li>
+              <li><strong>White, Mood, Aura &amp; Schedule:</strong> Tune 2000K–6500K whites, save up to 6 custom mood swatches, pick animated Aura scenes, or run a 24-hour circadian curve.</li>
+            </ul>
+            <p><strong>Global Keyboard Shortcuts (Windows):</strong> <code>Ctrl+Shift+L</code> Toggle Sync · <code>Ctrl+Shift+1..4</code> Cinema / Gaming / Ambient / Audio · <code>Ctrl+Shift+M</code> Cycle Mode.</p>
+          </div>
+          <div class="shot-frame"><img src="assets/guide-sync-main.png" alt="Lumio Sync main dashboard" /></div>
+        </div>
+      </section>
+
+      <section id="group">
+        <h2>3. Multi-Device &amp; Group Family</h2>
+        <div class="shot-row">
+          <div>
+            <p>Every Lumio setup creates a short human-readable <strong>Group Code</strong> (for example <code>JACKFRUIT-BANANA</code>). Devices sharing the same code work together without conflicting with other lamps on the network.</p>
+            <p>Open <strong>Studio &amp; System → Group</strong> to manage two separate sections:</p>
+            <ul>
+              <li><strong>Lights in Group:</strong> Every lamp, LED strip, or future Lumio light — with live status dot, type badge, <strong>Ping</strong> button, <strong>Mode</strong> (<code>PC Sync</code> / <code>Mirror</code> / <code>Standalone</code>), <strong>Zone</strong> (<code>Desk Left</code> / <code>Backdrop</code> / <code>Desk Right</code> / <code>360° Aura</code>), and <strong>Link Pair</strong> (<code>Pair A–D</code>).</li>
+              <li><strong>Controllers in Group:</strong> Connected PCs, Android phones, and web sessions showing <code>Active</code> or <code>Standby</code> status.</li>
+            </ul>
+            <p>When <strong>2 or more lights</strong> are paired, a compact Target Bar appears on the main screen so you can control <strong>All</strong>, a <strong>Link Pair</strong>, or any single lamp independently.</p>
+          </div>
+          <div class="shot-frame"><img src="assets/guide-group-family.png" alt="Lumio Group Family tab" /></div>
+        </div>
+      </section>
+
+      <section id="setups">
+        <h2>4. Recommended Room Setups</h2>
+        <table>
+          <thead><tr><th>Setup</th><th>Light Assignment</th><th>How It Behaves</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Dual Monitor Lamps</strong></td><td>Lamp 1: <code>PC Sync · Desk Left</code><br/>Lamp 2: <code>PC Sync · Desk Right</code></td><td>Each lamp mirrors its matching side of the screen from one GPU capture pass.</td></tr>
+            <tr><td><strong>4-Light Battlestation</strong></td><td>2 beside monitor (<code>Left</code> / <code>Right</code>)<br/>2 behind (<code>Backdrop · Pair A</code>, 1 <code>Sync</code> + 1 <code>Mirror</code>)</td><td>Full wraparound immersion; linked pair updates together in standalone mode.</td></tr>
+            <tr><td><strong>Always-Identical Pair</strong></td><td>Lamp 1: <code>PC Sync · Pair A</code><br/>Lamp 2: <code>Mirror · Pair A</code></td><td>Both lights always display identical colors, modes, and brightness.</td></tr>
+            <tr><td><strong>Desk + Bedside Mix</strong></td><td>Desk: <code>PC Sync · Backdrop</code><br/>Bedside: <code>Standalone · 360° Aura</code></td><td>Bedside lamp ignores PC sync and keeps its own warm white or schedule.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="controllers">
+        <h2>5. Adding Phones, Second PCs &amp; Priority</h2>
+        <div class="shot-row">
+          <div>
+            <ol>
+              <li>Install Lumio on Android or Lumio Sync on another PC connected to the same Wi-Fi.</li>
+              <li>Select any lamp in your group and enter your <code>WORD1-WORD2</code> group code once.</li>
+              <li>All lights and controllers in your group appear automatically.</li>
+            </ol>
+            <h3>Controller Hierarchy</h3>
+            <div class="callout"><code>USB (PC)  &gt;  Wi-Fi (PC)  &gt;  Android App  &gt;  Web Portal</code></div>
+            <p>Only one controller streams real-time frames at a time. When switching control, Lumio hands off cleanly without flickering.</p>
+          </div>
+          <div class="shot-frame"><img src="assets/guide-android-app.png" alt="Lumio Android app" /></div>
+        </div>
+      </section>
+
+      <section id="troubleshooting">
+        <h2>6. Firmware Updates &amp; Troubleshooting</h2>
+        <ul>
+          <li><strong>Lamp Firmware Updates:</strong> Compatible firmware is built directly into <strong>Lumio Sync</strong> and the Android app. You never need to download manual firmware files — the app can push updates to older lamps directly when needed.</li>
+          <li><strong>USB Unplugged / Replugged:</strong> Controls grey out automatically when unplugged and immediately turn active again when reconnected — no restart required.</li>
+          <li><strong>Identifying the Right Lamp:</strong> Tap <strong>Ping</strong> next to any light in the Group tab to blink the physical unit.</li>
+          <li><strong>Moving to Another Group:</strong> Open <strong>Settings → System → Group Pairing</strong>, enter the new <code>WORD1-WORD2</code> code, pick Leader/Follower, and click <strong>Join</strong>.</li>
+          <li><strong>Fresh Start:</strong> Click <strong>Change / Unpair</strong> in Settings to cleanly disconnect both Wi-Fi and USB.</li>
+        </ul>
+      </section>
+    </article>
+  </div>
+
+  <footer>
+    <div class="container" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <span>Lumio Ambient Desk Lighting · Engineered by TSR</span>
+      <div style="display:flex;gap:18px;">
+        <a href="index.html">Product</a>
+        <a href="index.html#downloads">Downloads</a>
+        <a href="order.html">Order</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
