@@ -580,7 +580,9 @@
         const host = $("mediaGrid"); host.innerHTML = "";
         const slots = [];
         (cfg.hero.images || []).forEach((im, i) => slots.push({ label: `Hero Gallery #${i + 1}`, get: () => cfg.hero.images[i].src, set: (v) => cfg.hero.images[i].src = v, path: im.src.startsWith("assets/") ? im.src : `assets/hero-${i + 1}.jpg` }));
-        (cfg.setupGuide || []).forEach((g, i) => slots.push({ label: `Guide Step ${g.step}`, get: () => cfg.setupGuide[i].img, set: (v) => cfg.setupGuide[i].img = v, path: g.img.startsWith("assets/") ? g.img : `assets/guide-${i + 1}.png` }));
+        (cfg.overviewCards || []).forEach((ov, i) => slots.push({ label: `Photo Overview #${i + 1} (${ov.eyebrow || ov.title})`, get: () => cfg.overviewCards[i].img, set: (v) => cfg.overviewCards[i].img = v, path: ov.img.startsWith("assets/") ? ov.img : `assets/overview-${i + 1}.png` }));
+        (cfg.modeShowcase || []).forEach((m, i) => slots.push({ label: `Mode Photo · ${m.label}`, get: () => cfg.modeShowcase[i].img, set: (v) => cfg.modeShowcase[i].img = v, path: m.img.startsWith("assets/") ? m.img : `assets/mode-${m.id || i + 1}.png` }));
+        (cfg.setupGuide || []).forEach((g, i) => slots.push({ label: `Guide Step ${g.step} (${g.platformLabel || g.platform || ""})`, get: () => cfg.setupGuide[i].img, set: (v) => cfg.setupGuide[i].img = v, path: g.img.startsWith("assets/") ? g.img : `assets/guide-${i + 1}.png` }));
         slots.push({ label: "Android QR Image", get: () => cfg.downloads.qrImage, set: (v) => cfg.downloads.qrImage = v, path: "assets/android-qr.png" });
 
         const qCount = Object.keys(pendingMedia).length;
@@ -647,6 +649,8 @@
               const newUrl = res && res.url;
               if (newUrl) {
                 (cfg.hero.images || []).forEach(im => { if (im.src === mp) im.src = newUrl; });
+                (cfg.overviewCards || []).forEach(ov => { if (ov.img === mp) ov.img = newUrl; });
+                (cfg.modeShowcase || []).forEach(m => { if (m.img === mp) m.img = newUrl; });
                 (cfg.setupGuide || []).forEach(g => { if (g.img === mp) g.img = newUrl; });
                 if (cfg.downloads && cfg.downloads.qrImage === mp) cfg.downloads.qrImage = newUrl;
               }

@@ -17,25 +17,27 @@
 
   const DEFAULT_CONFIG = {
     brand: "Lumio",
-    tagline: "Precision Ambient Desk Lighting · Engineered by TSR",
+    tagline: "Ambient Desk Lighting · TSR",
     announcement: "Direct shipping via Steadfast & Pathao · Advance payment ৳1,000 to confirm your order",
     hero: {
-      eyebrow: "Lumio · Ambient Desk Lamp",
-      title: "Responsive light, engineered for modern desks.",
-      subtitle: "Ultra-fluid screen sync, true desktop audio visualization, and studio-grade whites (2000K–6500K). Built to run directly on your local network and USB with zero subscriptions or cloud delays.",
+      eyebrow: "Ambient Desk Lighting",
+      title: "Light that moves with your desk.",
+      subtitle: "Fluid screen color sync, music-reactive lighting, and calm studio whites — all running locally with zero subscriptions.",
       highlights: [
-        "Up to 200 Hz USB sync & 120 Hz flicker-free solid lighting",
-        "GPU mipmap capture (<8 KB/frame) — zero game or video lag",
-        "Direct desktop audio loopback with 9 reactive effects",
-        "Human-readable group codes for multi-lamp setups"
+        "Smooth screen color sync for movies & games",
+        "Reacts directly to PC audio with 9 effects",
+        "Warm 2000K candlelight to 6500K daylight",
+        "Pair multiple lamps with one simple group code"
       ],
       images: [
         { src: "assets/hero-lamp.png", alt: "Lumio Ambient Desk Lamp" },
-        { src: "assets/desk-sync.png", alt: "Lumio desktop screen sync setup" },
-        { src: "assets/mobile-control.png", alt: "Lumio Android companion app" },
-        { src: "assets/alt-omni.png", alt: "Lumio 360-degree ambient lighting" }
+        { src: "assets/desk-sync.png", alt: "Lumio desktop setup" },
+        { src: "assets/mobile-control.png", alt: "Lumio bedside glow" },
+        { src: "assets/alt-omni.png", alt: "Lumio 360-degree ambient light" }
       ]
     },
+    overviewCards: [],
+    modeShowcase: [],
     products: [
       {
         id: "lumio-single",
@@ -47,25 +49,25 @@
         badge: "Best Seller",
         inStock: true,
         itemsIncluded: [
-          "1× Lumio Ambient Desk Lamp (USB-C)",
-          "High-speed USB data cable",
+          "1× Lumio Ambient Desk Lamp",
+          "USB-C data cable",
           "Lumio Sync for Windows & Lumio for Android",
-          "Quick start & multi-device pairing guide"
+          "Setup & multi-lamp guide"
         ]
       },
       {
         id: "lumio-dual",
         name: "Lumio Dual Desk Bundle",
-        subtitle: "2× Lumio Lamps · Synchronized Left & Right Desk Setup",
+        subtitle: "2× Lumio Lamps · Left & Right Synchronized Setup",
         price: 2800,
         comparePrice: 3700,
         currency: "৳",
         badge: "Save ৳200",
         inStock: true,
         itemsIncluded: [
-          "2× Lumio Ambient Desk Lamps (USB-C)",
-          "2× High-speed USB data cables",
-          "Ready for synchronized Left / Right or Mirror Pair setup",
+          "2× Lumio Ambient Desk Lamps",
+          "2× USB-C data cables",
+          "Ready for Left / Right or Mirror Pair setup",
           "Lumio Sync for Windows & Lumio for Android"
         ]
       }
@@ -92,12 +94,13 @@
       setupUrl: RELEASE_BASE + "/LumioSync-v2.off-Setup.exe",
       portableUrl: RELEASE_BASE + "/LumioSync-v2.off-Portable.exe",
       apkUrl: RELEASE_BASE + "/LumioSync-v2.off-Android.apk",
+      manualPdfUrl: "assets/Lumio-User-Manual.pdf",
       qrImage: "assets/android-qr.png",
-      note: "Lamp firmware updates are packaged inside Lumio Sync and the Android app and can be pushed directly to older lamps whenever needed."
+      note: "Lamp updates are included directly inside Lumio Sync and the Android app — no manual files required."
     },
     specs: [],
     faq: [],
-    footerNote: "Lumio Ambient Desk Lighting · Engineered by TSR · Dhaka & Gazipur"
+    footerNote: "Lumio · TSR"
   };
 
   const BD_DISTRICTS = [
@@ -552,26 +555,28 @@
   }
 
   async function fetchReleaseArchive() {
-    const res = await fetch("https://api.github.com/repos/tsid001/lumio-releases/releases?per_page=10", { cache: "no-store" });
+    const res = await fetch("https://api.github.com/repos/tsid001/lumio-releases/releases?per_page=15", { cache: "no-store" });
     if (!res.ok) return [];
     const rels = await res.json();
     if (!Array.isArray(rels)) return [];
-    return rels.map(r => {
-      const assets = (r.assets || [])
-        .filter(a => {
-          const n = String(a.name || "").toLowerCase();
-          // Strictly hide all firmware binaries & manifests from public website
-          return (n.endsWith(".exe") || n.endsWith(".apk")) && !n.includes("firmware");
-        })
-        .map(a => ({
-          name: a.name,
-          url: a.browser_download_url,
-          kind: String(a.name).toLowerCase().endsWith(".apk")
-            ? "Android App (.apk)"
-            : (String(a.name).toLowerCase().includes("portable") ? "Lumio Sync Portable" : "Lumio Sync Installer")
-        }));
-      return { date: (r.published_at || "").slice(0, 10), name: r.name || "Lumio Release", assets };
-    }).filter(r => r.assets.length > 0);
+    return rels
+      .filter(r => String(r.tag_name || "").toLowerCase().endsWith(".off"))
+      .map(r => {
+        const assets = (r.assets || [])
+          .filter(a => {
+            const n = String(a.name || "").toLowerCase();
+            return (n.endsWith(".exe") || n.endsWith(".apk")) && !n.includes("firmware");
+          })
+          .map(a => ({
+            name: a.name,
+            url: a.browser_download_url,
+            kind: String(a.name).toLowerCase().endsWith(".apk")
+              ? "Android App (.apk)"
+              : (String(a.name).toLowerCase().includes("portable") ? "Lumio Sync Portable" : "Lumio Sync Installer")
+          }));
+        return { date: (r.published_at || "").slice(0, 10), name: "Lumio Desktop & Android", assets };
+      })
+      .filter(r => r.assets.length > 0);
   }
 
   global.LumioStore = {
