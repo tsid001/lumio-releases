@@ -159,10 +159,39 @@
     return h;
   }
 
+  let backendProbePromise = null;
+  let isCloudflareApi = false;
+
+  async function detectBackend() {
+    if (!backendProbePromise) {
+      backendProbePromise = (async () => {
+        try {
+          const resp = await fetch("/api/health", { cache: "no-store" });
+          if (resp.ok) {
+            const data = await resp.json();
+            if (data && data.ok && data.mode === "cloudflare-pages") {
+              isCloudflareApi = true;
+              return true;
+            }
+          }
+        } catch { }
+        isCloudflareApi = false;
+        return false;
+      })();
+    }
+    return backendProbePromise;
+  }
+
+  function hasCloudflareApi() {
+    return isCloudflareApi;
+  }
+
   async function loadConfig() {
+    await detectBackend();
     let base = deepClone(DEFAULT_CONFIG);
     try {
-      const resp = await fetch("site_config.json?t=" + Date.now(), { cache: "no-store" });
+      const targetUrl = isCloudflareApi ? "/api/config?t=" + Date.now() : "site_config.json?t=" + Date.now();
+      const resp = await fetch(targetUrl, { cache: "no-store" });
       if (resp.ok) {
         const remote = await resp.json();
         if (remote && typeof remote === "object") base = Object.assign({}, base, remote);
@@ -205,6 +234,23 @@
   function saveAdminSettings(s) { localStorage.setItem(STORAGE_KEYS.ADMIN_SETTINGS, JSON.stringify(s)); }
 
   async function createOrder(orderInput, cfg) {
+    await detectBackend();
+    if (isCloudflareApi) {
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(orderInput)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok || !data.order) {
+        throw new Error(data.error || ("Order failed (" + res.status + ")"));
+      }
+      const orders = getOrders();
+      orders.unshift(data.order);
+      saveOrders(orders);
+      return Object.assign({}, data.order, { cloudSynced: true });
+    }
+
     const order = Object.assign(
       {
         id: generateOrderId(),
@@ -247,6 +293,7 @@
   }
 
   async function trackOrders(query, cfg) {
+    await detectBackend();
     const q = String(query || "").trim();
     const qUp = q.toUpperCase();
     const qPhone = normalizePhone(q);
@@ -258,6 +305,19 @@
         byId.set(o.id, o);
       }
     });
+
+    if (isCloudflareApi) {
+      try {
+        const r = await fetch("/api/orders/track?q=" + encodeURIComponent(q), { cache: "no-store" });
+        if (r.ok) {
+          const data = await r.json();
+          if (data && Array.isArray(data.orders)) {
+            data.orders.forEach(o => byId.set(o.id, o));
+          }
+        }
+      } catch { }
+      return Array.from(byId.values());
+    }
 
     // Live Google Sheet lookup (non-PII fields)
     const sheetUrl = (cfg && cfg.ordersSheetUrl) || "";
@@ -273,6 +333,104 @@
       } catch { }
     }
     return Array.from(byId.values());
+  }
+
+  async function adminFetch(path, options) {
+    const res = await fetch(path, Object.assign({ credentials: "same-origin" }, options || {}));
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.error || ("Request failed (" + res.status + ")"));
+    }
+    return data;
+  }
+
+  async function adminCheckSession() {
+    try {
+      const data = await adminFetch("/api/admin/me", { cache: "no-store" });
+      return Boolean(data && data.authenticated);
+    } catch {
+      return false;
+    }
+  }
+
+  async function adminLogin(passcode) {
+    const res = await fetch("/api/admin/login", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ passcode })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) {
+      return { ok: false, error: data.error || "Incorrect passcode." };
+    }
+    return { ok: true };
+  }
+
+  async function adminLogout() {
+    try {
+      await fetch("/api/admin/logout", { method: "POST", credentials: "same-origin" });
+    } catch { }
+  }
+
+  async function adminLoadConfig() {
+    const data = await adminFetch("/api/admin/config", { cache: "no-store" });
+    return data.config;
+  }
+
+  async function adminSaveConfig(cfg) {
+    return await adminFetch("/api/admin/config", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ config: cfg })
+    });
+  }
+
+  async function adminListOrders() {
+    const data = await adminFetch("/api/admin/orders", { cache: "no-store" });
+    const orders = Array.isArray(data.orders) ? data.orders : [];
+    saveOrders(orders);
+    return orders;
+  }
+
+  async function adminCreateOrder(orderInput) {
+    const data = await adminFetch("/api/admin/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(orderInput)
+    });
+    return data.order;
+  }
+
+  async function adminUpdateOrder(id, patch) {
+    const data = await adminFetch("/api/admin/orders/" + encodeURIComponent(id), {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(patch)
+    });
+    return data.order;
+  }
+
+  async function adminDeleteOrder(id) {
+    return await adminFetch("/api/admin/orders/" + encodeURIComponent(id), {
+      method: "DELETE"
+    });
+  }
+
+  async function adminUploadMedia(path, contentType, dataBase64) {
+    return await adminFetch("/api/admin/media", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ path, contentType, dataBase64 })
+    });
+  }
+
+  async function adminChangePasscode(newPasscode) {
+    return await adminFetch("/api/admin/passcode", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ newPasscode })
+    });
   }
 
   async function fetchSheetOrders(cfg, passHash) {
@@ -430,6 +588,8 @@
     getStoredPassHash,
     verifyPasscode,
     setNewPasscode,
+    detectBackend,
+    hasCloudflareApi,
     loadConfig,
     saveCmsOverride,
     clearCmsOverride,
@@ -441,6 +601,17 @@
     saveOrders,
     createOrder,
     trackOrders,
+    adminCheckSession,
+    adminLogin,
+    adminLogout,
+    adminLoadConfig,
+    adminSaveConfig,
+    adminListOrders,
+    adminCreateOrder,
+    adminUpdateOrder,
+    adminDeleteOrder,
+    adminUploadMedia,
+    adminChangePasscode,
     fetchSheetOrders,
     updateSheetOrder,
     deleteSheetOrder,

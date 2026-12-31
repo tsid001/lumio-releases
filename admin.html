@@ -92,6 +92,7 @@
       <div class="brand">
         <img src="assets/logo.png" alt="Lumio" />
         <span>Lumio Admin</span>
+        <span id="cfModeBadge" class="badge badge-ok hidden">Cloudflare Edge + D1 Active (Direct Publish Enabled)</span>
         <span id="dirtyBadge" class="badge badge-warn hidden">Unsaved Preview</span>
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
@@ -229,9 +230,9 @@
           </div>
         </div>
 
-        <div class="card">
-          <h3 style="margin:0 0 8px;">Live Website Publish (GitHub Pages)</h3>
-          <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">Token stays only in this browser and is used only when you click <strong>Publish Live</strong>.</p>
+        <div id="ghPublishCard" class="card">
+          <h3 style="margin:0 0 8px;">Live Website Publish (GitHub Pages Fallback)</h3>
+          <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">Token stays only in this browser and is used only when publishing without Cloudflare D1.</p>
           <div class="grid-3">
             <div class="field"><label>GitHub Repo</label><input id="setGhRepo" class="input" /></div>
             <div class="field"><label>Branch</label><input id="setGhBranch" class="input" /></div>
@@ -285,8 +286,43 @@
     (async () => {
       const store = window.LumioStore;
       const $ = (id) => document.getElementById(id);
+      const isCf = await store.detectBackend();
       let cfg = await store.loadConfig();
       let pendingMedia = store.getPendingMedia();
+
+      function mediaEntryOf(val) {
+        if (!val) return null;
+        if (typeof val === "string") return { b64: val, contentType: "image/jpeg" };
+        if (val && typeof val === "object" && val.b64) return { b64: val.b64, contentType: val.contentType || "image/jpeg" };
+        return null;
+      }
+
+      async function enterAdminApp() {
+        $("loginErr").classList.add("hidden");
+        $("loginScreen").classList.add("hidden");
+        $("adminApp").classList.remove("hidden");
+        $("cfModeBadge").classList.toggle("hidden", !isCf);
+        $("ghPublishCard").classList.toggle("hidden", isCf);
+        if (isCf) {
+          $("syncSheetBtn").textContent = "Refresh Orders";
+          try {
+            const liveCfg = await store.adminLoadConfig();
+            if (liveCfg && !store.hasCmsOverride()) cfg = liveCfg;
+          } catch { }
+          try {
+            await store.adminListOrders();
+          } catch { }
+        }
+        $("dirtyBadge").classList.toggle("hidden", !store.hasCmsOverride());
+        renderAll();
+      }
+
+      if (isCf) {
+        const alreadyAuthed = await store.adminCheckSession();
+        if (alreadyAuthed) {
+          await enterAdminApp();
+        }
+      }
 
       function toast(msg) {
         const t = $("toast"); t.textContent = msg; t.classList.remove("hidden");
@@ -303,18 +339,31 @@
 
       $("loginForm").onsubmit = async (e) => {
         e.preventDefault();
-        const ok = await store.verifyPasscode($("loginPass").value);
+        const pass = $("loginPass").value;
+        if (isCf) {
+          const res = await store.adminLogin(pass);
+          if (res.ok) {
+            await enterAdminApp();
+          } else {
+            $("loginErr").textContent = res.error || "Incorrect passcode.";
+            $("loginErr").classList.remove("hidden");
+          }
+          return;
+        }
+        const ok = await store.verifyPasscode(pass);
         if (ok) {
-          $("loginErr").classList.add("hidden");
-          $("loginScreen").classList.add("hidden");
-          $("adminApp").classList.remove("hidden");
-          $("dirtyBadge").classList.toggle("hidden", !store.hasCmsOverride());
-          renderAll();
+          await enterAdminApp();
         } else {
+          $("loginErr").textContent = "Incorrect passcode.";
           $("loginErr").classList.remove("hidden");
         }
       };
-      $("logoutBtn").onclick = () => { $("adminApp").classList.add("hidden"); $("loginScreen").classList.remove("hidden"); $("loginPass").value = ""; };
+      $("logoutBtn").onclick = async () => {
+        if (isCf) await store.adminLogout();
+        $("adminApp").classList.add("hidden");
+        $("loginScreen").classList.remove("hidden");
+        $("loginPass").value = "";
+      };
 
       document.querySelectorAll(".tab-btn").forEach(btn => {
         btn.onclick = () => {
@@ -356,6 +405,14 @@
             </td>
             <td style="white-space:nowrap;"><button type="button" class="btn btn-sm slip-btn" style="margin-bottom:4px;">Slip</button><br/><button type="button" class="btn btn-danger btn-sm del-btn">Delete</button></td>`;
           const applyPatch = async (patch) => {
+            if (isCf) {
+              try {
+                await store.adminUpdateOrder(o.id, patch);
+                store.updateOrderLocal(o.id, patch);
+                renderOrders(); toast("Order saved to D1");
+              } catch (e) { toast(e.message || "Update failed"); }
+              return;
+            }
             store.updateOrderLocal(o.id, patch);
             await store.updateSheetOrder(cfg, store.getStoredPassHash(), o.id, patch);
             renderOrders(); toast("Order updated");
@@ -364,7 +421,20 @@
           tr.querySelector(".st-sel").onchange = e => applyPatch({ orderStatus: e.target.value });
           tr.querySelector(".cur-sel").onchange = e => applyPatch({ courier: e.target.value });
           tr.querySelector(".trk-inp").onchange = e => applyPatch({ trackingId: e.target.value.trim() });
-          tr.querySelector(".del-btn").onclick = async () => { if (confirm(`Delete ${o.id}?`)) { store.deleteOrderLocal(o.id); await store.deleteSheetOrder(cfg, store.getStoredPassHash(), o.id); renderOrders(); } };
+          tr.querySelector(".del-btn").onclick = async () => {
+            if (!confirm(`Delete ${o.id}?`)) return;
+            if (isCf) {
+              try {
+                await store.adminDeleteOrder(o.id);
+                store.deleteOrderLocal(o.id);
+                renderOrders(); toast("Order deleted");
+              } catch (e) { toast(e.message || "Delete failed"); }
+              return;
+            }
+            store.deleteOrderLocal(o.id);
+            await store.deleteSheetOrder(cfg, store.getStoredPassHash(), o.id);
+            renderOrders();
+          };
           tr.querySelector(".slip-btn").onclick = () => {
             const w = window.open("", "_blank", "width=420,height=560"); if (!w) return;
             w.document.write(`<html><head><title>${o.id}</title><style>body{font-family:Arial,sans-serif;padding:22px;font-size:13px;}hr{border:none;border-top:1px solid #ccc;margin:10px 0;}</style></head><body><h2>LUMIO — Shipping Slip</h2><div><strong>${o.id}</strong></div><hr/><div><strong>To:</strong> ${o.customerName}<br/>${o.phone}<br/>${o.address}, ${o.district}</div><hr/><div>${o.productName} × ${o.qty}<br/>Total: ${store.formatBDT(o.total)} · Due on Delivery: <strong>${store.formatBDT(o.dueOnDelivery || 0)}</strong><br/>Courier: <strong>${o.courier}</strong> ${o.trackingId ? "· " + o.trackingId : ""}</div><script>window.print();<\/script></body></html>`);
@@ -377,8 +447,19 @@
       $("orderSearch").oninput = renderOrders;
       $("orderFilter").onchange = renderOrders;
       $("syncSheetBtn").onclick = async () => {
-        try { toast("Syncing from Google Sheet..."); await store.fetchSheetOrders(cfg, store.getStoredPassHash()); renderOrders(); toast("Orders synced"); }
-        catch (e) { toast(e.message); }
+        try {
+          if (isCf) {
+            toast("Refreshing orders from D1...");
+            await store.adminListOrders();
+            renderOrders();
+            toast("Orders refreshed");
+            return;
+          }
+          toast("Syncing from Google Sheet...");
+          await store.fetchSheetOrders(cfg, store.getStoredPassHash());
+          renderOrders();
+          toast("Orders synced");
+        } catch (e) { toast(e.message); }
       };
 
       function renderEditors() {
@@ -476,9 +557,16 @@
               c.width = Math.round(img.width * scale);
               c.height = Math.round(img.height * scale);
               c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-              const isPng = file.type === "image/png";
-              const dataUrl = c.toDataURL(isPng ? "image/png" : "image/jpeg", 0.88);
-              resolve({ dataUrl, b64: dataUrl.split(",")[1] });
+              let contentType = file.type === "image/png" ? "image/png" : "image/jpeg";
+              let dataUrl = c.toDataURL(contentType, 0.88);
+              let b64 = dataUrl.split(",")[1];
+              // Auto-fallback to JPEG 0.84 if PNG exceeds ~650 KB encoded so D1 row limits are safe
+              if (contentType === "image/png" && b64.length > 880000) {
+                contentType = "image/jpeg";
+                dataUrl = c.toDataURL(contentType, 0.84);
+                b64 = dataUrl.split(",")[1];
+              }
+              resolve({ dataUrl, b64, contentType });
             };
             img.onerror = reject;
             img.src = reader.result;
@@ -501,13 +589,14 @@
 
         slots.forEach(sl => {
           const card = document.createElement("div"); card.className = "media-card";
-          const curSrc = pendingMedia[sl.path] ? ("data:image/jpeg;base64," + pendingMedia[sl.path]) : sl.get();
+          const entry = mediaEntryOf(pendingMedia[sl.path]);
+          const curSrc = entry ? (`data:${entry.contentType};base64,` + entry.b64) : sl.get();
           card.innerHTML = `<img class="media-thumb" src="${curSrc}" alt="${sl.label}" /><div style="flex:1;min-width:0;"><div style="font-weight:600;font-size:12.5px;margin-bottom:4px;">${sl.label}</div><input class="input" style="padding:5px 7px;font-size:11.5px;margin-bottom:6px;" value="${sl.get()}" /><label class="btn btn-sm" style="margin:0;">Upload Image<input type="file" accept="image/*" class="hidden" /></label></div>`;
           card.querySelector(".input").oninput = e => { sl.set(e.target.value.trim()); markDirty(); };
           card.querySelector("input[type=file]").onchange = async e => {
             const file = e.target.files?.[0]; if (!file) return;
-            const { dataUrl, b64 } = await compressImageFile(file);
-            pendingMedia[sl.path] = b64;
+            const { dataUrl, b64, contentType } = await compressImageFile(file);
+            pendingMedia[sl.path] = { b64, contentType };
             store.savePendingMedia(pendingMedia);
             sl.set(sl.path);
             card.querySelector("img").src = dataUrl;
@@ -547,13 +636,39 @@
 
       $("publishLiveBtn").onclick = async () => {
         collectCms(); store.saveCmsOverride(cfg);
+        if (isCf) {
+          try {
+            const mediaPaths = Object.keys(pendingMedia);
+            for (const mp of mediaPaths) {
+              const entry = mediaEntryOf(pendingMedia[mp]);
+              if (!entry) continue;
+              toast(`Uploading ${mp} to Cloudflare D1...`);
+              const res = await store.adminUploadMedia(mp, entry.contentType, entry.b64);
+              const newUrl = res && res.url;
+              if (newUrl) {
+                (cfg.hero.images || []).forEach(im => { if (im.src === mp) im.src = newUrl; });
+                (cfg.setupGuide || []).forEach(g => { if (g.img === mp) g.img = newUrl; });
+                if (cfg.downloads && cfg.downloads.qrImage === mp) cfg.downloads.qrImage = newUrl;
+              }
+            }
+            toast("Saving live config to Cloudflare D1...");
+            await store.adminSaveConfig(cfg);
+            store.clearCmsOverride(); store.clearPendingMedia(); pendingMedia = {};
+            $("dirtyBadge").classList.add("hidden");
+            renderMedia();
+            toast("Published live instantly!");
+          } catch (e) { toast(e.message || "Publish failed"); }
+          return;
+        }
         const set = store.getAdminSettings();
         if (!set.ghToken) { toast("Enter GitHub token in Google Sheets & Publish tab"); document.querySelector('[data-tab="settings"]').click(); return; }
         try {
           const mediaPaths = Object.keys(pendingMedia);
           for (const mp of mediaPaths) {
+            const entry = mediaEntryOf(pendingMedia[mp]);
+            if (!entry) continue;
             toast(`Uploading ${mp}...`);
-            await store.publishFileToGitHub(mp, pendingMedia[mp], `Update ${mp} via Admin`, set);
+            await store.publishFileToGitHub(mp, entry.b64, `Update ${mp} via Admin`, set);
           }
           toast("Publishing site_config.json...");
           await store.publishConfigToGitHub(cfg, set);
@@ -575,6 +690,14 @@
       };
       $("chgPassBtn").onclick = async () => {
         const np = $("newPassInp").value; if (np.length < 6) return toast("Minimum 6 characters");
+        if (isCf) {
+          try {
+            const res = await store.adminChangePasscode(np);
+            $("newPassInp").value = ""; $("hashDisplay").textContent = res.hash || "";
+            toast("Passcode hash updated in Cloudflare D1");
+          } catch (e) { toast(e.message || "Update failed"); }
+          return;
+        }
         const h = await store.setNewPasscode(np);
         $("newPassInp").value = ""; $("hashDisplay").textContent = h;
         toast("Passcode hash updated");
@@ -600,7 +723,7 @@
         const subtotal = prod.price * qty;
         const total = subtotal + zone.fee;
         const adv = Math.min(Number(cfg.advancePayment) || 1000, total);
-        await store.createOrder({
+        const orderPayload = {
           productId: prod.id, productName: prod.name, unitPrice: prod.price, qty, subtotal,
           zoneId: zone.id, zoneLabel: zone.label, deliveryFee: zone.fee, total,
           advanceAmount: adv, dueOnDelivery: total - adv, paymentOption: "advance",
@@ -608,7 +731,15 @@
           district: zone.label, address: $("mAddr").value.trim(), note: "",
           paymentMethod: "bkash", senderNumber: "Manual", trxId: $("mTrx").value.trim(),
           reference: cfg.payment.reference, courier: $("mCourier").value
-        }, cfg);
+        };
+        if (isCf) {
+          try {
+            await store.adminCreateOrder(orderPayload);
+            await store.adminListOrders();
+          } catch (err) { toast(err.message || "Manual order failed"); return; }
+        } else {
+          await store.createOrder(orderPayload, cfg);
+        }
         $("manualModal").classList.add("hidden"); $("manualForm").reset(); renderOrders(); toast("Manual order saved");
       };
 

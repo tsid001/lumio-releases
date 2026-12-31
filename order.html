@@ -331,14 +331,23 @@
         $("submitBtn").disabled = true;
         $("submitBtn").textContent = "Submitting...";
         const c = calc();
-        const order = await store.createOrder({
-          productId: c.prod.id, productName: c.prod.name, unitPrice: c.prod.price, qty: c.qty,
-          subtotal: c.subtotal, zoneId: c.zone.id, zoneLabel: c.zone.label, deliveryFee: c.deliveryFee,
-          total: c.total, advanceAmount: c.advanceAmount, dueOnDelivery: c.dueOnDelivery, paymentOption,
-          customerName, phone, district: $("custDistrict").value, address, note: $("custNote").value.trim(),
-          paymentMethod, senderNumber, trxId, reference: cfg.payment.reference,
-          courier: $("orderCourier").value
-        }, cfg);
+        let order;
+        try {
+          order = await store.createOrder({
+            productId: c.prod.id, productName: c.prod.name, unitPrice: c.prod.price, qty: c.qty,
+            subtotal: c.subtotal, zoneId: c.zone.id, zoneLabel: c.zone.label, deliveryFee: c.deliveryFee,
+            total: c.total, advanceAmount: c.advanceAmount, dueOnDelivery: c.dueOnDelivery, paymentOption,
+            customerName, phone, district: $("custDistrict").value, address, note: $("custNote").value.trim(),
+            paymentMethod, senderNumber, trxId, reference: cfg.payment.reference,
+            courier: $("orderCourier").value
+          }, cfg);
+        } catch (submitErr) {
+          err.textContent = (submitErr && submitErr.message) ? submitErr.message : "Could not submit order. Please try again.";
+          err.classList.remove("hidden");
+          $("submitBtn").disabled = false;
+          $("submitBtn").textContent = "Confirm Order";
+          return;
+        }
         $("submitBtn").disabled = false;
         $("submitBtn").textContent = "Confirm Order";
 
